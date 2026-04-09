@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime OS</title>
+<link rel="icon" type="image/png" href="CON7.png">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --pink:#ff6eb4;--purple:#a855f7;--blue:#38bdf8;
+  --dark:#0a0a14;--border:rgba(100,160,255,0.35);
+  --text:#e8f4ff;--muted:#8ab0d0;
+  --aero-win:rgba(6,18,50,0.92);
+  --aero-title:linear-gradient(180deg,rgba(50,120,240,0.55) 0%,rgba(20,70,180,0.75) 60%,rgba(8,40,140,0.88) 100%);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+
+/* BOOT */
+#boot{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:'Share Tech Mono',monospace;}
+#boot-logo{font-family:'Orbitron',sans-serif;font-size:clamp(28px,5vw,52px);font-weight:900;color:#fff;letter-spacing:8px;margin-bottom:8px;text-shadow:0 0 30px #a855f7,0 0 60px #ff6eb4;animation:glitch 2s infinite;}
+@keyframes glitch{0%,90%,100%{text-shadow:0 0 30px #a855f7,0 0 60px #ff6eb4;}92%{text-shadow:-3px 0 #ff6eb4,3px 0 #38bdf8;}94%{text-shadow:3px 0 #ff6eb4,-3px 0 #38bdf8;}}
+#boot-sub{font-size:13px;color:#a855f7;letter-spacing:4px;margin-bottom:40px;opacity:0.7;}
+#boot-log{font-size:11px;color:#4ade80;width:min(500px,90vw);height:140px;overflow:hidden;line-height:1.7;}
+#boot-log .line{opacity:0;animation:fi 0.1s forwards;}
+@keyframes fi{to{opacity:1;}}
+#boot-bar-wrap{margin-top:24px;width:min(300px,80vw);}
+#boot-bar-track{background:#111;border:1px solid #a855f7;height:6px;border-radius:3px;overflow:hidden;}
+#boot-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#a855f7,#ff6eb4);transition:width 0.1s;}
+#boot-pct{font-size:12px;color:#a855f7;text-align:center;margin-top:6px;}
+
+/* OS SHELL */
+#os{position:absolute;inset:0;background-image:url('OS7.png');background-size:cover;background-position:center;background-color:#0a0a14;display:none;flex-direction:column-reverse;font-family:'Noto Sans JP',sans-serif;}
+
+/* TASKBAR */
+#taskbar{background:linear-gradient(180deg,rgba(20,60,140,0.9) 0%,rgba(10,30,100,0.95) 100%);backdrop-filter:blur(20px);border-top:1px solid rgba(120,180,255,0.4);height:48px;display:flex;align-items:center;padding:0 8px;gap:4px;flex-shrink:0;z-index:5000;box-shadow:0 -2px 20px rgba(0,60,200,0.3);}
+#tb-pinned{display:flex;align-items:center;gap:3px;padding:0 4px;border-right:1px solid rgba(120,180,255,0.2);margin-right:2px;flex-shrink:0;}
+.tb-pin{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:background 0.15s,border 0.15s;flex-shrink:0;overflow:hidden;}
+.tb-pin:hover{background:rgba(120,180,255,0.18);border-color:rgba(120,180,255,0.3);}
+.tb-pin img{width:24px;height:24px;object-fit:contain;border-radius:4px;}
+.tb-pin span{font-size:20px;}
+#start-btn{display:flex;align-items:center;justify-content:center;width:42px;height:36px;border-radius:6px;background:linear-gradient(180deg,rgba(80,160,255,0.35),rgba(20,80,200,0.55));border:1px solid rgba(120,200,255,0.4);cursor:pointer;flex-shrink:0;font-size:20px;transition:background 0.15s;}
+#start-btn:hover{background:linear-gradient(180deg,rgba(120,190,255,0.45),rgba(40,100,220,0.65));}
+#start-menu{position:absolute;bottom:52px;left:4px;width:320px;background:rgba(6,18,50,0.97);backdrop-filter:blur(24px);border:1px solid rgba(120,180,255,0.4);border-radius:10px 10px 4px 4px;box-shadow:0 -8px 40px rgba(0,60,180,0.4);display:none;z-index:6000;overflow:hidden;}
+#start-menu.open{display:block;}
+.sm-header{background:linear-gradient(90deg,rgba(30,90,200,0.6),rgba(60,120,255,0.3));padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(120,180,255,0.2);}
+.sm-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sm-name{font-family:'Orbitron',sans-serif;font-size:12px;color:#c8e8ff;font-weight:700;}
+.sm-sub{font-size:10px;color:#6090c0;margin-top:2px;}
+.sm-body{display:grid;grid-template-columns:1fr 1fr;}
+.sm-col{padding:6px 0;}
+.sm-col-title{font-size:9px;color:#4070a0;letter-spacing:2px;text-transform:uppercase;padding:5px 12px 3px;}
+.sm-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;transition:background 0.12s;font-size:11px;color:#a8c8e8;}
+.sm-item:hover{background:rgba(80,150,255,0.18);color:#e8f4ff;}
+.sm-item-icon{font-size:16px;width:22px;text-align:center;}
+.sm-divider{height:1px;background:rgba(100,180,255,0.12);margin:3px 0;}
+.sm-footer{border-top:1px solid rgba(100,180,255,0.15);padding:7px 10px;display:flex;justify-content:flex-end;gap:6px;}
+.sm-foot-btn{font-size:11px;color:#6090c0;cursor:pointer;padding:3px 10px;border-radius:4px;border:1px solid rgba(100,180,255,0.18);background:transparent;transition:background 0.12s;}
+.sm-foot-btn:hover{background:rgba(100,180,255,0.12);color:#c8e8ff;}
+#taskbar-logo{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--pink);letter-spacing:2px;white-space:nowrap;padding:4px 10px;border:1px solid rgba(255,110,180,0.3);border-radius:6px;cursor:default;}
+#tb-apps{display:flex;gap:4px;flex:1;overflow-x:auto;padding:0 4px;}
+#tb-apps::-webkit-scrollbar{height:2px;}
+#tb-apps::-webkit-scrollbar-thumb{background:#a855f7;}
+.tb-btn{
+  display:flex;align-items:center;gap:6px;padding:4px 10px;
+  border:1px solid rgba(168,85,247,0.25);border-radius:6px;
+  background:rgba(255,255,255,0.05);cursor:pointer;
+  font-size:11px;color:#cbd5e1;white-space:nowrap;
+  font-family:'Noto Sans JP',sans-serif;
+  transition:background 0.12s;min-width:0;max-width:160px;
+}
+.tb-btn:hover{background:rgba(168,85,247,0.2);}
+.tb-btn.active{background:rgba(168,85,247,0.3);border-color:rgba(168,85,247,0.5);}
+.tb-btn .tb-icon{font-size:13px;flex-shrink:0;}
+.tb-btn .tb-label{overflow:hidden;text-overflow:ellipsis;}
+#taskbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;}
+#taskbar-clock{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--blue);}
+
+/* DESKTOP */
+#desktop{flex:1;overflow:hidden;position:relative;}
+#icons-area{display:flex;flex-direction:column;flex-wrap:wrap;gap:6px;padding:12px 8px;align-content:flex-start;position:absolute;top:0;left:0;right:0;bottom:0;overflow-x:auto;overflow-y:hidden;max-height:100%;}
+#icons-area::-webkit-scrollbar{width:4px;}
+#icons-area::-webkit-scrollbar-thumb{background:#a855f7;border-radius:2px;}
+.icon{width:78px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:8px 4px;border-radius:10px;border:1px solid transparent;transition:background 0.15s,border 0.15s;user-select:none;}
+.icon:hover{background:rgba(168,85,247,0.15);border-color:var(--border);}
+.icon.selected{background:rgba(168,85,247,0.25);border-color:rgba(168,85,247,0.6);}
+.icon-img{font-size:30px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center;}
+.icon-img img{width:40px;height:40px;border-radius:6px;object-fit:cover;}
+.icon-label{font-size:10px;color:#e2e8f0;text-align:center;line-height:1.3;word-break:break-word;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,0.9);}
+
+/* WINDOW */
+#wlayer{position:absolute;inset:0;pointer-events:none;}
+.win{
+  position:absolute;
+  background:var(--aero-win);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:10px;
+  display:flex;flex-direction:column;
+  pointer-events:all;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8);
+  min-width:280px;
+  transition:opacity 0.15s,transform 0.15s;
+}
+.win.minimized{opacity:0;pointer-events:none;transform:scale(0.85);}
+.win-title{
+  background:linear-gradient(180deg,rgba(60,130,240,0.55) 0%,rgba(20,70,180,0.75) 50%,rgba(8,40,140,0.85) 100%);
+  border-bottom:1px solid rgba(120,190,255,0.35);
+  padding:8px 12px;
+  display:flex;align-items:center;gap:8px;
+  border-radius:10px 10px 0 0;
+  cursor:move;user-select:none;flex-shrink:0;
+  box-shadow:inset 0 1px 0 rgba(180,220,255,0.2);
+}
+.win-title-icon{font-size:14px;}
+.win-title-text{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:#b8d8ff;letter-spacing:1px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px rgba(0,40,120,0.8);}
+.wbtn{width:16px;height:16px;border-radius:50%;border:none;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;transition:opacity 0.15s;flex-shrink:0;}
+.wbtn:hover{opacity:0.75;}
+.wbtn-min{background:#febc2e;color:#7a5200;}
+.wbtn-max{background:#28c840;color:#005a10;}
+.wbtn-close{background:#ff5f57;color:#7a0000;}
+.win-body{flex:1;overflow-y:auto;padding:14px;min-height:0;}
+.win-body::-webkit-scrollbar{width:3px;}
+.win-body::-webkit-scrollbar-thumb{background:#a855f7;border-radius:2px;}
+.win-resize{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:se-resize;border-radius:0 0 10px 0;}
+.win-resize::after{content:'';position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid rgba(168,85,247,0.5);border-bottom:2px solid rgba(168,85,247,0.5);border-radius:0 0 2px 0;}
+
+/* ANIME CARD */
+.anime-card{color:var(--text);}
+.anime-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px;}
+.anime-cover{width:76px;height:106px;background:linear-gradient(135deg,#a855f7,#ff6eb4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;overflow:hidden;position:relative;}
+.anime-cover img{width:100%;height:100%;object-fit:cover;}
+.cover-change-btn{position:absolute;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:#fff;text-align:center;border-radius:6px;padding:4px;}
+.anime-cover:hover .cover-change-btn{display:flex;}
+.anime-meta{flex:1;min-width:0;}
+.anime-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1.3;}
+.anime-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.tag{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(60,120,240,0.18);color:#a8d4ff;border:1px solid rgba(100,180,255,0.35);}
+.anime-rating{display:flex;align-items:center;gap:6px;}
+.stars{color:#fbbf24;font-size:13px;}
+.rating-num{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:#fbbf24;}
+.rating-of{font-size:10px;color:var(--muted);}
+.section-label{font-size:10px;font-weight:700;color:#6ab4ff;letter-spacing:2px;text-transform:uppercase;margin:12px 0 5px;}
+.synopsis{font-size:12px;line-height:1.75;color:#cbd5e1;}
+.reviews{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.review{background:rgba(30,70,180,0.1);border:1px solid rgba(100,180,255,0.12);border-radius:7px;padding:9px 11px;}
+.review-user{font-size:11px;font-weight:700;color:#60b0ff;margin-bottom:3px;}
+.review-text{font-size:11px;color:#94a3b8;line-height:1.65;}
+
+/* ADD FORM */
+.add-form{display:flex;flex-direction:column;gap:11px;color:var(--text);}
+.add-form label{font-size:11px;color:var(--pink);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px;}
+.add-form input,.add-form textarea,.add-form select{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:#e2e8f0;padding:7px 10px;font-family:'Noto Sans JP',sans-serif;font-size:12px;width:100%;outline:none;transition:border 0.15s;}
+.add-form input:focus,.add-form textarea:focus{border-color:var(--pink);}
+.add-form textarea{resize:vertical;min-height:70px;}
+.btn-os{background:linear-gradient(90deg,#a855f7,#ff6eb4);color:#fff;border:none;border-radius:7px;padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;letter-spacing:1px;transition:opacity 0.15s;}
+.btn-os:hover{opacity:0.85;}
+.img-preview{width:72px;height:100px;border-radius:6px;background:rgba(168,85,247,0.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);text-align:center;overflow:hidden;flex-shrink:0;}
+.img-preview img{width:100%;height:100%;object-fit:cover;border-radius:6px;}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:160px 1fr;gap:0;height:100%;}
+.settings-nav{border-right:1px solid var(--border);padding:8px 0;}
+.settings-nav-item{padding:10px 14px;font-size:12px;color:#94a3b8;cursor:pointer;border-radius:0;transition:background 0.12s;display:flex;align-items:center;gap:8px;}
+.settings-nav-item:hover,.settings-nav-item.active{background:rgba(168,85,247,0.15);color:#e2e8f0;}
+.settings-panel{padding:16px;overflow-y:auto;}
+.settings-panel::-webkit-scrollbar{width:3px;}
+.settings-panel::-webkit-scrollbar-thumb{background:#a855f7;}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.setting-label{font-size:12px;color:#cbd5e1;}
+.setting-desc{font-size:11px;color:#64748b;margin-top:2px;}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider{position:absolute;inset:0;background:#2d2d4a;border-radius:11px;cursor:pointer;transition:background 0.2s;}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#94a3b8;border-radius:50%;transition:transform 0.2s,background 0.2s;}
+.toggle input:checked+.toggle-slider{background:rgba(168,85,247,0.4);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px);background:#a855f7;}
+.color-swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:border 0.15s;}
+.color-swatch:hover,.color-swatch.active{border-color:#fff;}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
+.gallery-item{border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(255,110,180,0.2));display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);transition:border 0.15s;}
+.gallery-item:hover{border-color:var(--pink);}
+.gallery-item img{width:100%;height:100%;object-fit:cover;}
+.gallery-item .gal-emoji{font-size:32px;}
+.gallery-item-title{font-size:10px;color:#94a3b8;text-align:center;padding:4px 4px 0;line-height:1.3;}
+
+/* NOTES */
+.notes-layout{display:grid;grid-template-columns:160px 1fr;gap:0;height:100%;}
+.notes-list{border-right:1px solid var(--border);overflow-y:auto;padding:8px 0;}
+.notes-list::-webkit-scrollbar{width:3px;}
+.notes-list::-webkit-scrollbar-thumb{background:#a855f7;}
+.note-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 0.12s;}
+.note-item:hover,.note-item.active{background:rgba(168,85,247,0.15);}
+.note-item-title{font-size:12px;color:#e2e8f0;margin-bottom:3px;}
+.note-item-preview{font-size:10px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.notes-editor{display:flex;flex-direction:column;padding:12px;}
+#note-title-input{background:transparent;border:none;border-bottom:1px solid var(--border);color:#fff;font-size:15px;font-weight:700;padding:6px 0;margin-bottom:10px;outline:none;font-family:'Noto Sans JP',sans-serif;}
+#note-body-input{flex:1;background:transparent;border:none;color:#cbd5e1;font-size:12px;resize:none;outline:none;line-height:1.75;font-family:'Noto Sans JP',sans-serif;min-height:200px;}
+.notes-toolbar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);}
+.note-tool-btn{background:rgba(168,85,247,0.15);border:1px solid var(--border);border-radius:5px;color:#c4b5fd;font-size:11px;padding:4px 10px;cursor:pointer;transition:background 0.12s;}
+.note-tool-btn:hover{background:rgba(168,85,247,0.3);}
+
+/* CALENDAR XP */
+.cal-wrap{display:flex;flex-direction:column;gap:0;height:100%;}
+.cal-header{background:linear-gradient(180deg,#1a1a6a 0%,#1a1a4a 100%);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(100,100,200,0.3);}
+.cal-nav-btn{background:linear-gradient(180deg,#3a3aaa,#2a2a88);border:1px solid #5a5acc;border-radius:3px;color:#fff;font-size:12px;padding:3px 10px;cursor:pointer;}
+.cal-nav-btn:hover{background:linear-gradient(180deg,#5a5acc,#3a3aaa);}
+.cal-month-title{font-family:'Orbitron',sans-serif;font-size:13px;color:#aaaaff;letter-spacing:1px;}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);background:rgba(30,30,80,0.8);border-bottom:1px solid rgba(100,100,200,0.2);}
+.cal-dh{text-align:center;font-size:10px;color:#7777cc;padding:6px 0;font-weight:700;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);flex:1;}
+.cal-cell{border:1px solid rgba(50,50,120,0.3);padding:4px;min-height:52px;cursor:pointer;transition:background 0.12s;position:relative;}
+.cal-cell:hover{background:rgba(100,100,200,0.15);}
+.cal-cell.today{background:rgba(100,100,255,0.2);border-color:rgba(100,100,255,0.5);}
+.cal-cell.other-month{opacity:0.35;}
+.cal-day-num{font-size:11px;color:#9999cc;font-weight:700;}
+.cal-cell.today .cal-day-num{color:#aaaaff;}
+.cal-event{font-size:9px;background:linear-gradient(90deg,#a855f7,#ff6eb4);border-radius:3px;padding:1px 4px;margin-top:2px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cal-event-dot{width:6px;height:6px;border-radius:50%;background:var(--pink);position:absolute;top:4px;right:4px;}
+
+/* NOTIF */
+#notif{position:absolute;bottom:56px;right:16px;background:rgba(8,8,20,0.96);border:1px solid #4ade80;border-radius:8px;padding:10px 16px;font-size:12px;color:#4ade80;font-family:'Share Tech Mono',monospace;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:8000;}
+
+/* CONTEXT MENU */
+#ctx-menu{position:absolute;background:rgba(15,15,30,0.98);border:1px solid var(--border);border-radius:8px;padding:4px 0;min-width:160px;z-index:9000;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.6);}
+.ctx-item{padding:8px 16px;font-size:12px;color:#cbd5e1;cursor:pointer;display:flex;align-items:center;gap:8px;}
+.ctx-item:hover{background:rgba(168,85,247,0.2);color:#fff;}
+.ctx-sep{height:1px;background:var(--border);margin:3px 0;}
+
+/* ICON CHANGE MODAL */
+#icon-modal{position:absolute;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:9500;}
+#icon-modal-box{background:#0e0e1e;border:1px solid var(--border);border-radius:12px;padding:20px;width:340px;color:var(--text);}
+#icon-modal-title{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--pink);margin-bottom:14px;}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div id="boot-logo">AnimeOS</div>
+  <div id="boot-sub">SYSTEM BOOT v1.0</div>
+  <div id="boot-log"></div>
+  <div id="boot-bar-wrap">
+    <div id="boot-bar-track"><div id="boot-bar-fill"></div></div>
+    <div id="boot-pct">0%</div>
+  </div>
+</div>
+
+<!-- OS -->
+<div id="os">
+  <div id="taskbar">
+    <div id="start-btn" onclick="toggleStartMenu()" title="Inicio"><img src="L7.png" style="width:28px;height:28px;object-fit:contain;" onerror="this.outerHTML='🌸'"></div>
+    <div id="tb-pinned"></div>
+    <div id="tb-apps"></div>
+    <div id="taskbar-right">
+      <span id="taskbar-clock"></span>
+    </div>
+  </div>
+  <div id="desktop">
+    <div id="icons-area"></div>
+    <div id="wlayer"></div>
+  </div>
+  <div id="notif"></div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx-menu">
+  <div class="ctx-item" id="ctx-open">📂 Abrir</div>
+  <div class="ctx-item" id="ctx-rename">✏️ Renombrar</div>
+  <div class="ctx-item" id="ctx-icon">🖼️ Cambiar ícono</div>
+  <div class="ctx-item" id="ctx-pin">📌 Anclar en barra de tareas</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-delete" style="color:#f87171;">🗑️ Eliminar</div>
+</div>
+<div id="start-menu">
+  <div class="sm-header" style="cursor:default;">
+    <div class="sm-avatar" id="sm-avatar-img" onclick="triggerAvatarUpload()" title="Cambiar avatar" style="cursor:pointer;overflow:hidden;"><img id="sm-avatar-pic" src="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:none;"><span id="sm-avatar-emoji" style="font-size:20px;">🌸</span></div>
+    <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="loadAvatarImage(this)">
+    <div style="flex:1;min-width:0;">
+      <div id="sm-name-display" class="sm-name" onclick="editUserName()" title="Clic para editar nombre" style="cursor:pointer;">AnimeOS</div>
+      <div class="sm-sub">Escritorio</div>
+    </div>
+  </div>
+  <div class="sm-body">
+    <div class="sm-col">
+      <div class="sm-col-title">Aplicaciones</div>
+      <div class="sm-item" onclick="openFiles();closeStart()"><span class="sm-item-icon">📁</span>Archivos</div>
+      <div class="sm-item" onclick="openGallery();closeStart()"><span class="sm-item-icon">🖼️</span>Galería</div>
+      <div class="sm-item" onclick="openBrowser();closeStart()"><span class="sm-item-icon">🌐</span>Navegador</div>
+      <div class="sm-item" onclick="openMusic();closeStart()"><span class="sm-item-icon">🎵</span>Música</div>
+      <div class="sm-item" onclick="openNotes();closeStart()"><span class="sm-item-icon">📝</span>Notas</div>
+      <div class="sm-item" onclick="openCalendar();closeStart()"><span class="sm-item-icon">📅</span>Calendario</div>
+      <div class="sm-item" onclick="openTerminal();closeStart()"><span class="sm-item-icon">⌨️</span>Terminal</div>
+    </div>
+    <div class="sm-col" style="border-left:1px solid rgba(100,180,255,0.12);">
+      <div class="sm-col-title">Sistema</div>
+      <div class="sm-item" onclick="openSettings();closeStart()"><span class="sm-item-icon">⚙️</span>Ajustes</div>
+      <div class="sm-item" onclick="openWindow('Agregar Anime','➕',addAnimeFormHTML(),640,560,'add');closeStart()"><span class="sm-item-icon">➕</span>Agregar Anime</div>
+      <div class="sm-item" onclick="openQuiz();closeStart()"><span class="sm-item-icon">🎮</span>Test de Anime</div>
+      <div class="sm-item" onclick="togglePet();closeStart()"><span class="sm-item-icon">🐱</span>Mascota Rei</div>
+      <div class="sm-divider"></div>
+      <div class="sm-col-title">Recientes</div>
+      <div id="sm-recents"></div>
+    </div>
+  </div>
+  
+</div>
+
+<!-- PET REI -->
+<div id="pet-wrap" style="position:absolute;bottom:58px;left:16px;z-index:4500;display:none;cursor:move;">
+  <img id="pet-img" src="rei.gif" style="width:80px;height:auto;display:block;" draggable="false">
+  <div id="pet-ctx" style="position:absolute;bottom:100%;left:0;background:rgba(6,18,50,0.97);border:1px solid rgba(120,180,255,0.4);border-radius:8px;padding:4px 0;min-width:170px;display:none;z-index:4600;">
+    <div class="ctx-item" onclick="setPetAuto(true);document.getElementById('pet-ctx').style.display='none'">🤖 Movimiento automático</div>
+    <div class="ctx-item" onclick="setPetAuto(false);document.getElementById('pet-ctx').style.display='none'">🖱️ Modo manual</div>
+    <div class="ctx-item" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <span style="font-size:11px;color:#6090c0;">📐 Tamaño</span>
+      <input type="range" min="40" max="200" value="80" step="5" style="width:140px;" oninput="document.getElementById('pet-img').style.width=this.value+'px'" onclick="event.stopPropagation()">
+    </div>
+    <div class="ctx-item" onclick="document.getElementById('pet-wrap').style.display='none';document.getElementById('pet-ctx').style.display='none'">👋 Ocultar</div>
+  </div>
+</div>
+
+<!-- ICON CHANGE MODAL -->
+<div id="icon-modal">
+  <div id="icon-modal-box">
+    <div id="icon-modal-title">Cambiar ícono</div>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+      <div class="img-preview" id="icon-preview" style="width:72px;height:72px;border-radius:8px;"></div>
+      <div style="flex:1;">
+        <label style="font-size:11px;color:var(--pink);display:block;margin-bottom:4px;">URL de imagen</label>
+        <input id="icon-url-input" placeholder="https://..." style="background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:#e2e8f0;padding:7px 10px;font-size:12px;width:100%;outline:none;margin-bottom:8px;">
+        <label style="font-size:11px;color:var(--pink);display:block;margin-bottom:4px;">O sube una imagen</label>
+        <input id="icon-file-input" type="file" accept="image/*" style="font-size:11px;color:#94a3b8;width:100%;">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeIconModal()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:6px;color:#94a3b8;padding:7px 14px;font-size:12px;cursor:pointer;">Cancelar</button>
+      <button class="btn-os" onclick="applyIconChange()" style="padding:7px 16px;font-size:12px;">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const animes=[
+  {id:'banana',emoji:'🍌',name:'Banana Fish',image:'Banana Fish.png',genre:['Drama','Acción','Josei'],rating:8.5,synopsis:'Ash Lynx investiga la sustancia Banana Fish mientras conoce a Eiji Okumura, que ve en él humanidad que nadie más ve. Historia oscura sobre trauma, poder e inocencia en el Nueva York de los 80s.',reviews:[{user:'HeartbrokenViewer',text:'El final me destruyó como ningún otro anime. La relación entre Ash y Eiji es genuina y única.'},{user:'StyleAndDepth',text:'La estética de Nueva York de los 80s está recreada con un cuidado que pocas series logran.'},{user:'TraumaContent',text:'Aborda temas muy duros sin romanticizarlos. Brutal y necesario.'}]},
+  {id:'ippo',emoji:'🥊',name:'Hajime no Ippo',image:'Hajime No Ippo.png',genre:['Deportes','Drama','Shonen'],rating:9.1,synopsis:'Makunouchi Ippo, un tímido estudiante que era acosado constantemente, descubre el boxeo por accidente cuando Takamura Mamoru lo defiende. Desde ese día, Ippo entrena con una determinación feroz en el gimnasio Kamogawa para convertirse en campeón mundial. Una de las mejores historias de superación personal en el manga.',reviews:[{user:'BoxingFan',text:'Hajime no Ippo tiene los combates más intensos y emocionantes que he visto en un anime de deportes. Cada pelea es una obra de arte.'},{user:'SportsNerd',text:'La técnica de boxeo está tan bien representada que muchos boxeadores reales dicen haberla usado como referencia.'},{user:'EmotionalViewer',text:'El crecimiento de Ippo desde un tímido acosado hasta campeón es uno de los arcos más satisfactorios del anime.'}]},
+  {id:'lain',emoji:'💻',name:'Serial Experiments Lain',image:'Serial experiments lain.png',genre:['Psicológico','Cyberpunk','Misterio'],rating:8.1,synopsis:'Lain Iwakura recibe correos de una compañera muerta y se adentra en La Wired, una red global. La línea entre lo real y digital se disuelve mientras descubre verdades perturbadoras sobre su existencia.',reviews:[{user:'PhilosophyNerd',text:'Predijo el internet y la crisis de identidad digital antes de que existieran. Es profética.'},{user:'WeirdAnimeClub',text:'No entenderás todo en el primer visionado. Arte puro que recompensa cada revisión.'},{user:'CyberDreamer',text:'La atmósfera sonora y visual es única. Te absorbe en La Wired.'}]},
+  {id:'sailor',emoji:'🌙',name:'Sailor Moon',image:'Sailor Moon.png',genre:['Mahou Shoujo','Romance','Acción'],rating:8.2,synopsis:'Usagi Tsukino descubre ser la reencarnación de la Princesa Serenity. Con sus Sailor Scouts protege la Tierra mientras equilibra su vida escolar y su amor por Tuxedo Mask. Ícono absoluto del anime femenino.',reviews:[{user:'90sKid',text:'Definió mi infancia y mi noción de amistad y valentía. Un alma especial que Crystal no logra replicar.'},{user:'MahouShoujoFan',text:'Es el estándar de oro del género. Todos le deben algo a Sailor Moon.'},{user:'FemFeels',text:'La amistad femenina fuerte sin rivalidades artificiales sigue siendo refrescante hoy.'}]},
+  {id:'highscoregirl2',emoji:'🎮',name:'High Score Girl II',image:'High Score Girl.png',genre:['Romance','Slice of Life','Años 90'],rating:8.3,synopsis:'Haruo Yaguchi y Akira Oono continúan su peculiar relación a través de los videojuegos de los años 90. En esta segunda temporada, la rivalidad se transforma en algo más profundo mientras ambos crecen y enfrentan sus verdaderos sentimientos. Una historia de amor silenciosa contada a través de los salones de arcade.',reviews:[{user:'RetroGamer',text:'High Score Girl captura perfectamente la nostalgia de los arcades de los 90. La relación entre Haruo y Akira es única y encantadora.'},{user:'RomanceWatcher',text:'Akira casi no habla pero su expresividad es extraordinaria. Rara vez un personaje tan silencioso dice tanto.'},{user:'90sKidFan',text:'Ver los juegos de SNK y Capcom en el anime es una delicia de nostalgia. La segunda temporada supera a la primera.'}]}
+];
+
+const appsDef=[
+  {id:'files',emoji:'📁',name:'Archivos',special:'files'},
+  {id:'music',emoji:'🎵',name:'Música',special:'music'},
+  {id:'gallery',emoji:'🖼️',name:'Galería',special:'gallery',image:'IMG.png'},
+  {id:'browser',emoji:'🌐',name:'Navegador',special:'browser',image:'NA.png'},
+  {id:'calendar',emoji:'📅',name:'Calendario',special:'calendar'},
+  {id:'notes',emoji:'📝',name:'Notas',special:'notes'},
+  {id:'settings',emoji:'⚙️',name:'Ajustes',special:'settings'},
+  {id:'terminal',emoji:'⌨️',name:'Terminal',special:'terminal',image:'T.png'},
+  {id:'add',emoji:'➕',name:'Agregar Anime',special:'add'},
+  {id:'quiz',emoji:'🎮',name:'Anime Test',special:'quiz',image:'TA.png'}
+];
+
+let customAnimes=JSON.parse(localStorage.getItem('aos_custom')||'[]');
+let notesData=JSON.parse(localStorage.getItem('aos_notes')||'[{"id":"n1","title":"Bienvenida","body":"Notas de AnimeOS. Escribe aquí lo que quieras!"}]');
+let calEvents=JSON.parse(localStorage.getItem('aos_events')||'{}');
+let winZ=10,dragState=null,resizeState=null;
+let ctxTarget=null,iconModalTarget=null,iconModalData=null;
+
+function saveCustom(){localStorage.setItem('aos_custom',JSON.stringify(customAnimes));}
+function saveNotes(){localStorage.setItem('aos_notes',JSON.stringify(notesData));}
+function saveEvents(){localStorage.setItem('aos_events',JSON.stringify(calEvents));}
+
+function showNotif(msg){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.opacity='1';
+  setTimeout(()=>n.style.opacity='0',2400);
+}
+
+/* TASKBAR BUTTONS */
+const tbWins={};
+function addTbBtn(win,title,emoji,id){
+  const tb=document.getElementById('tb-apps');
+  const btn=document.createElement('div');
+  btn.className='tb-btn active';btn.id='tb-'+id;
+  btn.innerHTML=`<span class="tb-icon">${emoji}</span><span class="tb-label">${title}</span>`;
+  btn.onclick=()=>toggleWin(win,id);
+  tb.appendChild(btn);
+  tbWins[id]={win,btn};
+}
+function removeTbBtn(id){
+  const b=document.getElementById('tb-'+id);
+  if(b)b.remove();
+  delete tbWins[id];
+}
+function toggleWin(win,id){
+  if(win.classList.contains('minimized')){
+    win.classList.remove('minimized');
+    win.style.zIndex=++winZ;
+    const b=document.getElementById('tb-'+id);
+    if(b)b.classList.add('active');
+  } else {
+    win.classList.add('minimized');
+    const b=document.getElementById('tb-'+id);
+    if(b)b.classList.remove('active');
+  }
+}
+
+let winCount=0;
+function openWindow(title,emoji,content,w,h,id){
+  const layer=document.getElementById('wlayer');
+  const wid=id||('w'+(++winCount));
+  if(tbWins[wid]){
+    const ex=tbWins[wid].win;
+    ex.classList.remove('minimized');
+    ex.style.zIndex=++winZ;
+    document.getElementById('tb-'+wid)?.classList.add('active');
+    return ex;
+  }
+  const ww=Math.min(w||700,window.innerWidth-30);
+  const wh=Math.min(h||520,window.innerHeight-80);
+  const win=document.createElement('div');
+  win.className='win';
+  const ox=40+Math.random()*80,oy=30+Math.random()*60;
+  win.style.cssText=`width:${ww}px;height:${wh}px;top:${oy}px;left:${ox}px;z-index:${++winZ};`;
+  win.innerHTML=`
+    <div class="win-title">
+      <span class="win-title-icon">${emoji}</span>
+      <span class="win-title-text">${title}</span>
+      <button class="wbtn wbtn-min" title="Minimizar">–</button>
+      <button class="wbtn wbtn-max" title="Maximizar">+</button>
+      <button class="wbtn wbtn-close" title="Cerrar">✕</button>
+    </div>
+    <div class="win-body" id="wb-${wid}">${content}</div>
+    <div class="win-resize"></div>`;
+  layer.appendChild(win);
+  addTbBtn(win,title,emoji,wid);
+
+  win.querySelector('.wbtn-close').onclick=()=>{win.remove();removeTbBtn(wid);};
+  win.querySelector('.wbtn-min').onclick=()=>toggleWin(win,wid);
+  win.querySelector('.wbtn-max').onclick=()=>{
+    if(win.dataset.prev){
+      const p=JSON.parse(win.dataset.prev);
+      win.style.cssText=`width:${p.w}px;height:${p.h}px;top:${p.t}px;left:${p.l}px;z-index:${++winZ};border-radius:10px;`;
+      delete win.dataset.prev;
+    } else {
+      win.dataset.prev=JSON.stringify({w:win.offsetWidth,h:win.offsetHeight,t:win.offsetTop,l:win.offsetLeft});
+      win.style.cssText=`width:${window.innerWidth}px;height:${window.innerHeight-52}px;top:0px;left:0px;z-index:${++winZ};border-radius:0;`;
+    }
+  };
+  const titleBar=win.querySelector('.win-title');
+  titleBar.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('wbtn'))return;
+    win.style.zIndex=++winZ;
+    document.getElementById('tb-'+wid)?.classList.add('active');
+    dragState={win,ox:e.clientX-win.offsetLeft,oy:e.clientY-win.offsetTop};
+  });
+  win.addEventListener('mousedown',()=>{
+    win.style.zIndex=++winZ;
+    Object.values(tbWins).forEach(v=>v.btn.classList.remove('active'));
+    document.getElementById('tb-'+wid)?.classList.add('active');
+  });
+  const resizeEl=win.querySelector('.win-resize');
+  resizeEl.addEventListener('mousedown',e=>{
+    e.stopPropagation();
+    resizeState={win,sx:e.clientX,sy:e.clientY,sw:win.offsetWidth,sh:win.offsetHeight};
+  });
+  return win;
+}
+
+document.addEventListener('mousemove',e=>{
+  if(dragState){
+    const{win,ox,oy}=dragState;
+    win.style.left=Math.max(0,Math.min(e.clientX-ox,window.innerWidth-80))+'px';
+    win.style.top=Math.max(0,Math.min(e.clientY-oy,window.innerHeight-80))+'px';
+  }
+  if(resizeState){
+    const{win,sx,sy,sw,sh}=resizeState;
+    win.style.width=Math.max(280,sw+(e.clientX-sx))+'px';
+    win.style.height=Math.max(180,sh+(e.clientY-sy))+'px';
+  }
+});
+document.addEventListener('mouseup',()=>{dragState=null;resizeState=null;});
+
+/* STARS */
+function starsHTML(r){
+  const f=Math.floor(r/2),h=(r%2)>=0.5?1:0,e=5-f-h;
+  return'★'.repeat(f)+(h?'½':'')+'☆'.repeat(e);
+}
+
+/* ANIME WINDOW */
+let animeUserData=JSON.parse(localStorage.getItem('aos_ud')||'{}');
+let iconNames=JSON.parse(localStorage.getItem('aos_inames')||'{}');
+let iconImages=JSON.parse(localStorage.getItem('aos_iimages')||'{}');
+let iconPositions=JSON.parse(localStorage.getItem('aos_ipos')||'{}');
+let freeLayout=JSON.parse(localStorage.getItem('aos_freelayout')||'false');
+function saveUD(){localStorage.setItem('aos_ud',JSON.stringify(animeUserData));}
+function saveINames(){localStorage.setItem('aos_inames',JSON.stringify(iconNames));}
+function saveIImages(){localStorage.setItem('aos_iimages',JSON.stringify(iconImages));}
+function saveIPos(){localStorage.setItem('aos_ipos',JSON.stringify(iconPositions));}
+function saveLayout(){localStorage.setItem('aos_freelayout',JSON.stringify(freeLayout));}
+
+function getUD(id){return animeUserData[id]||{feelings:'',opinion:'',rewatch:''};}
+
+function feelingsHTML(a){
+  const ud=getUD(a.id);
+  const rwOpts=['Sí, sin duda','Probablemente','Tal vez','No creo','Nunca más'];
+  const rwBtns=rwOpts.map(o=>`<button style="padding:3px 9px;border-radius:20px;border:1px solid rgba(168,85,247,0.35);background:${ud.rewatch===o?'rgba(168,85,247,0.3)':'transparent'};color:${ud.rewatch===o?'#e2e8f0':'#94a3b8'};font-size:10px;cursor:pointer;transition:all 0.15s;" onclick="setRW('${a.id}','${o}',this)">${o}</button>`).join('');
+  return `<div style="margin-top:12px;padding:12px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:8px;">
+    <div class="section-label" style="margin-top:0;margin-bottom:10px;">Tu experiencia personal</div>
+    <div style="margin-bottom:8px;">
+      <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">¿Cómo me hizo sentir?</div>
+      <textarea id="feel-f-${a.id}" placeholder="Escribe cómo te hizo sentir..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;">${ud.feelings||''}</textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Mi opinión</div>
+      <textarea id="feel-o-${a.id}" placeholder="Tu opinión personal..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;">${ud.opinion||''}</textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">¿Lo vería de nuevo?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;" id="rw-${a.id}">${rwBtns}</div>
+    </div>
+    <button class="btn-os" style="font-size:11px;padding:6px 14px;" onclick="saveFeels('${a.id}')">💾 Guardar experiencia</button>
+  </div>`;
+}
+function setRW(id,val,btn){
+  const ud=getUD(id);ud.rewatch=val;saveUD();
+  btn.closest('[id^="rw-"]').querySelectorAll('button').forEach(b=>{b.style.background='transparent';b.style.color='#94a3b8';});
+  btn.style.background='rgba(168,85,247,0.3)';btn.style.color='#e2e8f0';
+}
+function saveFeels(id){
+  const ud=getUD(id);
+  const f=document.getElementById('feel-f-'+id);const o=document.getElementById('feel-o-'+id);
+  if(f)ud.feelings=f.value;if(o)ud.opinion=o.value;
+  saveUD();showNotif('✓ Experiencia guardada');
+}
+
+function animeHTML(a){
+  const imgSrc=iconImages[a.id]||a.image;
+  const cov=imgSrc?`<img src="${imgSrc}" alt="${a.name}">`:`<span style="font-size:28px">${a.emoji}</span>`;
+  const revs=(a.reviews||[]).map(r=>`<div class="review"><div class="review-user">@${r.user}</div><div class="review-text">${r.text}</div></div>`).join('');
+  const tags=(a.genre||[]).map(g=>`<span class="tag">${g}</span>`).join('');
+  const isCustom=a.id.startsWith('custom_');
+  return`<div class="anime-card">
+    <div class="anime-header">
+      <div class="anime-cover" id="cover-${a.id}">${cov}
+        <div class="cover-change-btn" onclick="openIconModal('${a.id}')">📷 Cambiar</div>
+      </div>
+      <div class="anime-meta">
+        <div class="anime-title">${iconNames[a.id]||a.name}</div>
+        <div class="anime-tags">${tags}</div>
+        <div class="anime-rating"><span class="stars">${starsHTML(a.rating)}</span><span class="rating-num">${a.rating.toFixed(1)}</span><span class="rating-of">/10</span></div>
+      </div>
+    </div>
+    <div class="section-label">Sinopsis</div>
+    <p class="synopsis">${a.synopsis}</p>
+    <div class="section-label">Opinión de la comunidad</div>
+    <div class="reviews">${revs}</div>
+    ${feelingsHTML(a)}
+    ${isCustom?`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+      <button class="btn-os" onclick="deleteAnime('${a.id}')" style="background:linear-gradient(90deg,#ef4444,#dc2626);font-size:11px;padding:6px 12px;">🗑️ Eliminar anime</button>
+    </div>`:''}
+  </div>`;
+}
+
+function deleteAnime(id){
+  customAnimes=customAnimes.filter(a=>a.id!==id);
+  saveCustom();renderIcons();showNotif('Anime eliminado');
+}
+
+/* ICON MODAL */
+function openIconModal(animeId){
+  iconModalTarget=animeId;iconModalData=null;
+  document.getElementById('icon-url-input').value='';
+  document.getElementById('icon-file-input').value='';
+  const prev=document.getElementById('icon-preview');
+  const a=[...animes,...customAnimes].find(x=>x.id===animeId);
+  const src=iconImages[animeId]||a?.image;
+  if(src){prev.innerHTML=`<img src="${src}">`;}
+  else{prev.innerHTML=`<span style="font-size:28px">${a?.emoji||'🌟'}</span>`;}
+  document.getElementById('icon-modal').style.display='flex';
+}
+function closeIconModal(){
+  document.getElementById('icon-modal').style.display='none';
+  iconModalTarget=null;iconModalData=null;
+}
+function applyIconChange(){
+  if(!iconModalTarget)return;
+  const apply=(src)=>{
+    iconImages[iconModalTarget]=src;saveIImages();
+    const a=[...animes,...customAnimes].find(x=>x.id===iconModalTarget);
+    if(a&&a.id.startsWith('custom_')){a.image=src;saveCustom();}
+    renderIcons();
+    const covEl=document.getElementById('cover-'+iconModalTarget);
+    if(covEl&&a){covEl.innerHTML=`<img src="${src}" alt="${a.name}"><div class="cover-change-btn" onclick="openIconModal('${iconModalTarget}')">📷 Cambiar</div>`;}
+    showNotif('✓ Ícono actualizado');closeIconModal();
+  };
+  if(iconModalData){apply(iconModalData);return;}
+  const url=document.getElementById('icon-url-input').value.trim();
+  if(url){apply(url);return;}
+  showNotif('Selecciona una imagen primero');
+}
+document.getElementById('icon-url-input').addEventListener('input',e=>{
+  if(e.target.value){document.getElementById('icon-preview').innerHTML=`<img src="${e.target.value}" onerror="this.parentNode.innerHTML='❌'">`;}
+});
+document.getElementById('icon-file-input').addEventListener('change',e=>{
+  if(e.target.files[0]){const r=new FileReader();r.onload=ev=>{iconModalData=ev.target.result;document.getElementById('icon-preview').innerHTML=`<img src="${ev.target.result}">`;};r.readAsDataURL(e.target.files[0]);}
+});
+
+/* CONTEXT MENU */
+let selectedIcon=null;
+document.addEventListener('contextmenu',e=>{
+  const ic=e.target.closest('.icon');
+  if(ic&&ic.dataset.id){
+    e.preventDefault();
+    ctxTarget=ic.dataset.id;
+    selectedIcon=ic;
+    const m=document.getElementById('ctx-menu');
+    m.style.display='block';
+    m.style.left=Math.min(e.clientX,window.innerWidth-200)+'px';
+    m.style.top=Math.min(e.clientY,window.innerHeight-200)+'px';
+    const isAnime=ic.dataset.type==='anime';
+    const isDel=ctxTarget.startsWith('custom_');
+    document.getElementById('ctx-delete').style.display=(isAnime&&isDel)?'flex':'none';
+    document.getElementById('ctx-open').style.display=isAnime?'flex':'none';
+  } else {hideCtx();}
+});
+document.getElementById('ctx-open').onclick=()=>{
+  if(ctxTarget){
+    const a=[...animes,...customAnimes].find(x=>x.id===ctxTarget);
+    if(a)openWindow(iconNames[a.id]||a.name,a.emoji,animeHTML(a),700,560);
+  }
+  hideCtx();
+};
+document.getElementById('ctx-rename').onclick=()=>{startRename(ctxTarget);hideCtx();};
+document.getElementById('ctx-pin').onclick=()=>{pinItem(ctxTarget);hideCtx();};
+document.getElementById('ctx-icon').onclick=()=>{if(ctxTarget)openIconModal(ctxTarget);hideCtx();};
+document.getElementById('ctx-delete').onclick=()=>{if(ctxTarget)deleteAnime(ctxTarget);hideCtx();};
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx-menu'))hideCtx();});
+function hideCtx(){document.getElementById('ctx-menu').style.display='none';}
+
+/* ── PINNED APPS ── */
+let pinnedApps=JSON.parse(localStorage.getItem('aos_pinned')||'[]');
+function savePinned(){localStorage.setItem('aos_pinned',JSON.stringify(pinnedApps));}
+
+function renderPinned(){
+  const bar=document.getElementById('tb-pinned');if(!bar)return;
+  bar.innerHTML='';
+  pinnedApps.forEach(p=>{
+    const btn=document.createElement('div');
+    btn.className='tb-pin';
+    btn.title=p.label;
+    // image
+    const imgSrc=iconImages[p.id]||p.imgSrc||null;
+    if(imgSrc){btn.innerHTML=`<img src="${imgSrc}" onerror="this.outerHTML='<span style=font-size:18px>${p.emoji}</span>'">`;}
+    else{btn.innerHTML=`<span style="font-size:20px">${p.emoji}</span>`;}
+    // single click → open
+    btn.onclick=()=>{
+      if(p.type==='anime'){openAnimeWin(p.id);}
+      else{
+        const fn={files:openFiles,gallery:openGallery,browser:openBrowser,calendar:openCalendar,
+          notes:openNotes,settings:openSettings,music:openMusic,terminal:openTerminal,
+          add:()=>openWindow('Agregar Anime','➕',addAnimeFormHTML(),640,560,'add'),quiz:openQuiz
+        }[p.special];if(fn)fn();
+      }
+    };
+    // right click → unpin
+    btn.addEventListener('contextmenu',e=>{
+      e.preventDefault();e.stopPropagation();
+      if(confirm('¿Desanclar "'+p.label+'" de la barra?')){
+        pinnedApps=pinnedApps.filter(x=>x.id!==p.id);savePinned();renderPinned();
+      }
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function pinItem(id){
+  // Already pinned?
+  if(pinnedApps.find(p=>p.id===id)){showNotif('Ya está anclado');return;}
+  // Anime?
+  const anime=[...animes,...customAnimes].find(a=>a.id===id);
+  if(anime){
+    const imgSrc=iconImages[id]||anime.image||null;
+    pinnedApps.push({id,type:'anime',label:iconNames[id]||anime.name,emoji:anime.emoji,imgSrc});
+    savePinned();renderPinned();showNotif('📌 '+anime.name+' anclado');return;
+  }
+  // App?
+  const ap=appsDef.find(a=>a.id===id);
+  if(ap){
+    const imgSrc=iconImages[id]||ap.image||null;
+    pinnedApps.push({id,type:'app',label:iconNames[id]||ap.name,emoji:ap.emoji,imgSrc,special:ap.special});
+    savePinned();renderPinned();showNotif('📌 '+ap.name+' anclado');return;
+  }
+  showNotif('No se pudo anclar');
+}
+
+/* ADD ANIME FORM */
+function addAnimeFormHTML(){
+  return`<div class="add-form">
+    <div><label>Nombre del anime</label><input id="af-name" placeholder="Ej: Neon Genesis Evangelion"></div>
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;"><label>Géneros (separados por coma)</label><input id="af-genre" placeholder="Acción, Drama"></div>
+      <div style="flex:0 0 120px;"><label>Puntuación (0-10)</label><input id="af-rating" type="number" min="0" max="10" step="0.1" placeholder="8.5"></div>
+    </div>
+    <div><label>Sinopsis</label><textarea id="af-synopsis" placeholder="Resumen del anime..."></textarea></div>
+    <div><label>Opiniones (usuario: texto, una por línea)</label><textarea id="af-reviews" placeholder="Fan123: Este anime me cambió la vida."></textarea></div>
+    <div><label>Imagen de portada</label>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="img-preview" id="af-preview"><span style="font-size:10px;padding:6px;text-align:center;color:#64748b;">Vista previa</span></div>
+        <div style="flex:1;">
+          <input id="af-imgurl" placeholder="https://... URL de imagen" style="margin-bottom:7px;">
+          <input id="af-imgfile" type="file" accept="image/*" style="font-size:11px;color:#94a3b8;">
+        </div>
+      </div>
+    </div>
+    <button class="btn-os" onclick="submitAnime()">AGREGAR AL SISTEMA</button>
+  </div>`;
+}
+function submitAnime(){
+  const name=document.getElementById('af-name').value.trim();
+  if(!name){showNotif('⚠ Escribe el nombre');return;}
+  const genre=document.getElementById('af-genre').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const rating=Math.min(10,Math.max(0,parseFloat(document.getElementById('af-rating').value)||7.0));
+  const synopsis=document.getElementById('af-synopsis').value.trim()||'Sin sinopsis.';
+  const rawR=document.getElementById('af-reviews').value.trim();
+  const reviews=rawR?rawR.split('\n').map(l=>{const s=l.indexOf(':');return s>0?{user:l.slice(0,s).trim(),text:l.slice(s+1).trim()}:{user:'Anónimo',text:l.trim()};}).filter(r=>r.text):[{user:'Usuario',text:'Sin opiniones aún.'}];
+  const imgUrl=document.getElementById('af-imgurl').value.trim();
+  const newA={id:'custom_'+Date.now(),emoji:'🌟',name,genre,rating,synopsis,reviews,image:imgUrl||null};
+  const fi=document.getElementById('af-imgfile');
+  if(fi.files[0]){const r=new FileReader();r.onload=e=>{newA.image=e.target.result;customAnimes.push(newA);saveCustom();renderIcons();showNotif('✓ '+name+' agregado');}; r.readAsDataURL(fi.files[0]);}
+  else{customAnimes.push(newA);saveCustom();renderIcons();showNotif('✓ '+name+' agregado');}
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='af-imgurl'){const p=document.getElementById('af-preview');p&&(p.innerHTML=e.target.value?`<img src="${e.target.value}" onerror="this.parentNode.innerHTML='<span style=padding:6px;color:#ef4444;font-size:10px>Error</span>'">`:'<span style="font-size:10px;padding:6px;color:#64748b;">Vista previa</span>');}
+  if(e.target.id==='af-imgfile'&&e.target.files[0]){const r=new FileReader();r.onload=ev=>{const p=document.getElementById('af-preview');p&&(p.innerHTML=`<img src="${ev.target.result}">`);}; r.readAsDataURL(e.target.files[0]);}
+});
+
+/* APPS */
+function openFiles(){
+  const allA=[...animes,...customAnimes];
+  const rows=allA.map(a=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent;transition:background 0.12s;" onmouseover="this.style.background='rgba(168,85,247,0.12)'" onmouseout="this.style.background=''" ondblclick="openAnimeWin('${a.id}')">
+    <div style="width:36px;height:36px;border-radius:6px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:18px;">
+      ${a.image?`<img src="${a.image}" style="width:100%;height:100%;object-fit:cover;">`:`${a.emoji}`}
+    </div>
+    <div style="flex:1;min-width:0;"><div style="font-size:12px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</div><div style="font-size:10px;color:#64748b;">${(a.genre||[]).join(', ')}</div></div>
+    <div style="font-size:11px;color:#fbbf24;">${a.rating.toFixed(1)}</div>
+  </div>`).join('');
+  const html=`<div style="padding:4px 0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);"><span style="font-size:20px;">📁</span><span style="font-size:13px;color:#94a3b8;">Animes / <span style="color:#e2e8f0;">Todos (${allA.length})</span></span></div>${rows}</div>`;
+  return openWindow('Archivos','📁',html,480,500,'files');
+}
+function openAnimeWin(id){const a=[...animes,...customAnimes].find(x=>x.id===id);if(a)openWindow(a.name,a.emoji,animeHTML(a),680,540);}
+
+function normalizeBrowserUrl(raw){
+  let u=(raw||'').trim();
+  if(!u)return '';
+  if(/^[a-zA-Z]:\\/.test(u))u='file:///'+u.replace(/\\/g,'/');
+  if(u.startsWith('www.'))u='https://'+u;
+  if(!/^(https?:|file:|data:|about:)/i.test(u))u='https://'+u;
+  return u;
+}
+function setBrowserStatus(msg,color='#94a3b8'){
+  const s=document.getElementById('browser-status');
+  if(s){s.textContent=msg;s.style.color=color;}
+}
+function browserHome(){
+  const input=document.getElementById('browser-url');
+  if(input)input.value='https://animeav1.com/';
+  browserNavigate();
+}
+function browserNavigate(){
+  const input=document.getElementById('browser-url');
+  const frame=document.getElementById('browser-frame');
+  if(!input||!frame)return;
+  const u=normalizeBrowserUrl(input.value);
+  if(!u){setBrowserStatus('Escribe una dirección válida.','#f87171');return;}
+  input.value=u;
+
+  if(/^file:/i.test(u)){
+    frame.srcdoc=`<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1020;color:#e2e8f0;font-family:Arial,sans-serif;text-align:center;line-height:1.7;">
+      <div>
+        <div style="font-size:42px;margin-bottom:12px;">📁</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:10px;">Archivo local detectado</div>
+        <div style="font-size:13px;color:#94a3b8;max-width:520px;">Los navegadores bloquean cargar rutas <b>file://</b> dentro del navegador interno. Se abrirá aparte.</div>
+      </div>
+    </div>`;
+    setBrowserStatus('Archivo local abierto fuera del navegador interno.','#fbbf24');
+    window.open(u,'_blank');
+    return;
+  }
+
+  frame.removeAttribute('srcdoc');
+  frame.src=u;
+  setBrowserStatus('Cargando '+u+' ...','#38bdf8');
+}
+function browserOpenExternal(){
+  const input=document.getElementById('browser-url');
+  if(!input)return;
+  const u=normalizeBrowserUrl(input.value);
+  if(!u){setBrowserStatus('Escribe una dirección válida.','#f87171');return;}
+  input.value=u;
+  window.open(u,'_blank');
+  setBrowserStatus('Abierto en pestaña nueva.','#4ade80');
+}
+function browserFrameLoaded(){
+  const frame=document.getElementById('browser-frame');
+  if(!frame)return;
+  setBrowserStatus('Página cargada dentro del navegador.','#4ade80');
+}
+function browserFrameError(){
+  const frame=document.getElementById('browser-frame');
+  if(!frame)return;
+  setBrowserStatus('Esa página no se pudo mostrar aquí. Usa “Abrir afuera”.','#fbbf24');
+  frame.srcdoc=`<div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1020;color:#e2e8f0;font-family:Arial,sans-serif;text-align:center;line-height:1.7;">
+    <div>
+      <div style="font-size:42px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:10px;">Sitio bloqueado en vista interna</div>
+      <div style="font-size:13px;color:#94a3b8;max-width:520px;">Algunas páginas bloquean verse dentro de un <b>iframe</b>. Usa el botón <b>Abrir afuera</b>.</div>
+    </div>
+  </div>`;
+}
+function openBrowser(){
+  const html=`<div style="display:flex;flex-direction:column;height:100%;gap:10px;">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="browserHome()" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:5px;color:#e2e8f0;padding:5px 10px;cursor:pointer;font-size:12px;">🏠</button>
+      <input id="browser-url" value="https://animeav1.com/" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:#e2e8f0;padding:6px 10px;font-size:12px;outline:none;" onkeydown="if(event.key==='Enter')browserNavigate()">
+      <button onclick="browserNavigate()" style="background:linear-gradient(90deg,#a855f7,#ff6eb4);border:none;border-radius:6px;color:#fff;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:700;">IR</button>
+      <button onclick="browserOpenExternal()" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.35);border-radius:6px;color:#bfe9ff;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:700;">Abrir afuera</button>
+    </div>
+    <div id="browser-status" style="font-size:11px;color:#94a3b8;">Listo. Puedes abrir webs normales aquí. Los archivos locales se abren aparte.</div>
+    <iframe id="browser-frame" src="https://animeav1.com/" onload="browserFrameLoaded()" onerror="browserFrameError()" style="flex:1;border:none;border-radius:8px;background:#fff;min-height:320px;" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>`;
+  openWindow('Navegador','🌐',html,920,600,'browser');
+}
+
+function openGallery(){
+  const all=[...animes,...customAnimes];
+  const items=all.map(a=>`<div style="cursor:pointer;" ondblclick="openAnimeWin('${a.id}')">
+    <div class="gallery-item">${a.image?`<img src="${a.image}" alt="${a.name}">`:`<span class="gal-emoji">${a.emoji}</span>`}</div>
+    <div class="gallery-item-title">${a.name}</div>
+  </div>`).join('');
+  const html=`<div>
+    <div style="margin-bottom:12px;font-size:12px;color:#64748b;">${all.length} portadas — doble clic para abrir</div>
+    <div class="gallery-grid">${items}</div>
+  </div>`;
+  openWindow('Galería','🖼️',html,640,500,'gallery');
+}
+
+function openSettings(){
+  const html=`<div class="settings-grid" style="height:460px;">
+    <div class="settings-nav">
+      <div class="settings-nav-item active" id="snav-personalizacion" onclick="showSettingsPanel('personalizacion',this)">🎨 Personalización</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('escritorio',this)">🖥️ Escritorio</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('mascota',this)">🐱 Mascota Rei</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('sistema',this)">💻 Sistema</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('datos',this)">💾 Datos</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('acerca',this)">ℹ️ Acerca de</div>
+    </div>
+    <div class="settings-panel" id="settings-content" style="overflow-y:auto;"></div>
+  </div>`;
+  const w=openWindow('Ajustes','⚙️',html,640,500,'settings');
+  setTimeout(()=>{
+    const sc=document.getElementById('settings-content');
+    if(sc)sc.innerHTML=`<div style="height:100%;overflow-y:auto;padding:4px 2px;">${buildPersonalizacionPanel()}</div>`;
+  },40);
+}
+/* ---- PERSONALIZACIÓN STATE (persists across panel switches) ---- */
+let pSettings=JSON.parse(localStorage.getItem('aos_psettings')||'{"accent":"#a855f7","accentRgb":"168,85,247","font":"Noto Sans JP","iconSize":78,"winOpacity":true,"snowflakes":false,"scanlines":false,"bgBlur":false,"titlebarStyle":"aero"}');
+function savePSettings(){localStorage.setItem('aos_psettings',JSON.stringify(pSettings));}
+function applyPSettings(){
+  const r=document.documentElement;
+  r.style.setProperty('--purple',pSettings.accent);
+  r.style.setProperty('--pink',pSettings.accent);
+  r.style.setProperty('--border','rgba('+pSettings.accentRgb+',0.35)');
+  document.querySelectorAll('.icon').forEach(i=>i.style.width=pSettings.iconSize+'px');
+  document.querySelectorAll('.win').forEach(w=>w.style.backdropFilter=pSettings.winOpacity?'blur(24px)':'none');
+  
+  const snow=document.getElementById('snow-overlay');
+  if(snow)snow.style.display=pSettings.snowflakes?'block':'none';
+  const scan=document.getElementById('scanline-overlay');
+  if(scan)scan.style.display=pSettings.scanlines?'block':'none';
+
+}
+
+function buildPersonalizacionPanel(){
+  const accents=[
+    {name:'Morado',hex:'#a855f7',rgb:'168,85,247'},
+    {name:'Rosa',hex:'#ff6eb4',rgb:'255,110,180'},
+    {name:'Cian',hex:'#22d3ee',rgb:'34,211,238'},
+    {name:'Verde',hex:'#4ade80',rgb:'74,222,128'},
+    {name:'Naranja',hex:'#fb923c',rgb:'251,146,60'},
+    {name:'Rojo',hex:'#f87171',rgb:'248,113,113'},
+    {name:'Amarillo',hex:'#fbbf24',rgb:'251,191,36'},
+    {name:'Blanco',hex:'#e2e8f0',rgb:'226,232,240'},
+  ];
+  const swatches=accents.map(a=>`<div title="${a.name}" onclick="setAccentFull('${a.hex}','${a.rgb}')" style="width:26px;height:26px;border-radius:50%;background:${a.hex};border:3px solid ${pSettings.accent===a.hex?'#fff':'transparent'};cursor:pointer;transition:border 0.15s;flex-shrink:0;" id="sw-${a.rgb.replace(/,/g,'-')}"></div>`).join('');
+  return `
+  <div style="padding:2px 0 8px;border-bottom:2px solid rgba(168,85,247,0.3);margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+    <span style="font-size:22px;">🎨</span>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#e2e8f0;">Personalización</div>
+      <div style="font-size:11px;color:#64748b;">Haz tuyo AnimeOS</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:10px;padding:12px;">
+      <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700;">Color de acento</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">${swatches}</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="font-size:11px;color:#94a3b8;">Personalizado:</span>
+        <input type="color" value="${pSettings.accent}" oninput="setAccentFull(this.value,hexToRgb(this.value))" style="width:32px;height:24px;border:none;border-radius:4px;cursor:pointer;background:transparent;">
+      </div>
+    </div>
+    <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:10px;padding:12px;">
+      <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700;">Vista previa</div>
+      <div style="background:linear-gradient(135deg,var(--purple),rgba(255,110,180,0.6));border-radius:8px;height:36px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;margin-bottom:6px;">AnimeOS</div>
+      <div style="display:flex;gap:4px;">
+        <div style="flex:1;height:8px;border-radius:4px;background:var(--purple);opacity:0.8;"></div>
+        <div style="flex:1;height:8px;border-radius:4px;background:var(--purple);opacity:0.5;"></div>
+        <div style="flex:1;height:8px;border-radius:4px;background:var(--purple);opacity:0.3;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(168,85,247,0.15);border-radius:10px;padding:12px;margin-bottom:10px;">
+    <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:700;">Ventanas y efectos</div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Transparencia / blur</div><div class="setting-desc">Efecto cristal en ventanas</div></div>
+      <label class="toggle"><input type="checkbox" ${pSettings.winOpacity?'checked':''} onchange="pSettings.winOpacity=this.checked;savePSettings();applyPSettings()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Copos de nieve</div><div class="setting-desc">Animación decorativa en el fondo</div></div>
+      <label class="toggle"><input type="checkbox" ${pSettings.snowflakes?'checked':''} onchange="pSettings.snowflakes=this.checked;savePSettings();applyPSettings();toggleSnow(this.checked)"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Líneas de escaneo</div><div class="setting-desc">Overlay retro CRT sobre el escritorio</div></div>
+      <label class="toggle"><input type="checkbox" ${pSettings.scanlines?'checked':''} onchange="pSettings.scanlines=this.checked;savePSettings();applyPSettings()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Estilo de barra de título</div></div>
+      <select onchange="pSettings.titlebarStyle=this.value;savePSettings();applyTitlebarStyle()" style="background:rgba(255,255,255,0.07);border:1px solid rgba(168,85,247,0.3);border-radius:5px;color:#e2e8f0;padding:3px 8px;font-size:11px;outline:none;">
+        <option value="aero" ${pSettings.titlebarStyle==='aero'?'selected':''}>Aero Azul</option>
+        <option value="pink" ${pSettings.titlebarStyle==='pink'?'selected':''}>Rosa Otaku</option>
+        <option value="dark" ${pSettings.titlebarStyle==='dark'?'selected':''}>Negro Oscuro</option>
+        <option value="glass" ${pSettings.titlebarStyle==='glass'?'selected':''}>Cristal Blanco</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(168,85,247,0.15);border-radius:10px;padding:12px;margin-bottom:10px;">
+    <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:700;">Íconos y escritorio</div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Tamaño de íconos</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" min="60" max="110" value="${pSettings.iconSize}" step="5" oninput="pSettings.iconSize=parseInt(this.value);savePSettings();document.querySelectorAll('.icon').forEach(i=>i.style.width=this.value+'px');document.getElementById('icon-size-val').textContent=this.value+'px'" style="width:90px;">
+        <span id="icon-size-val" style="font-size:11px;color:#94a3b8;min-width:32px;">${pSettings.iconSize}px</span>
+      </div>
+    </div>
+
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Fondo de pantalla</div><div class="setting-desc">Sube una imagen PNG/JPG</div></div>
+      <input type="file" accept="image/*" onchange="changeWallpaper(this)" style="font-size:10px;color:#94a3b8;width:130px;">
+    </div>
+    <div class="setting-row" style="padding:6px 0;">
+      <div><div class="setting-label">Color de fondo sólido</div></div>
+      <input type="color" value="#1a3a6a" oninput="document.getElementById('os').style.backgroundColor=this.value" style="width:36px;height:24px;border:none;border-radius:4px;cursor:pointer;">
+    </div>
+  </div>
+
+  `;
+}
+
+function showSettingsPanel(name,el){
+  document.querySelectorAll('.settings-nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const panels={
+    personalizacion: buildPersonalizacionPanel(),
+    escritorio:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:14px;">🖥️ Escritorio</div>
+      <div class="setting-row"><div><div class="setting-label">Modo de íconos</div><div class="setting-desc">Cuadrícula: columnas ordenadas. Libre: arrastra donde quieras.</div></div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="setLayoutMode(false)" style="background:rgba(168,85,247,0.15);border:1px solid var(--border);border-radius:5px;color:#b8d8ff;padding:5px 12px;font-size:11px;cursor:pointer;">📐 Cuadrícula</button>
+          <button onclick="setLayoutMode(true)" style="background:rgba(168,85,247,0.15);border:1px solid var(--border);border-radius:5px;color:#b8d8ff;padding:5px 12px;font-size:11px;cursor:pointer;">🖱️ Libre</button>
+        </div>
+      </div>`,
+    mascota:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:14px;">🐱 Mascota Rei</div>
+      <div class="setting-row"><div><div class="setting-label">Mostrar Rei</div></div>
+        <label class="toggle"><input type="checkbox" onchange="document.getElementById('pet-wrap').style.display=this.checked?'block':'none'"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row"><div><div class="setting-label">Movimiento automático</div></div>
+        <label class="toggle"><input type="checkbox" onchange="setPetAuto(this.checked)"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row"><div><div class="setting-label">Tamaño de Rei</div></div>
+        <input type="range" min="40" max="200" value="80" step="5" oninput="document.getElementById('pet-img').style.width=this.value+'px'" style="width:100px;"></div>`,
+    sistema:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:16px;">💻 Sistema</div>
+
+      <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:700;">Perfil de usuario</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+          <div id="sys-avatar-preview" onclick="triggerAvatarUpload()" title="Clic para cambiar foto" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;overflow:hidden;border:2px solid rgba(168,85,247,0.4);flex-shrink:0;transition:border 0.15s;" onmouseover="this.style.borderColor='rgba(168,85,247,0.8)'" onmouseout="this.style.borderColor='rgba(168,85,247,0.4)'">
+            <img id="sys-avatar-img" src="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;display:none;">
+            <span id="sys-avatar-emoji" style="font-size:24px;">🌸</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11px;color:#64748b;margin-bottom:4px;">Nombre de usuario</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="sys-name-input" value="${localStorage.getItem('aos_username')||'AnimeOS'}" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(168,85,247,0.3);border-radius:6px;color:#e2e8f0;padding:6px 10px;font-size:12px;outline:none;font-family:Orbitron,sans-serif;font-weight:700;">
+              <button onclick="saveSysUsername()" style="background:linear-gradient(90deg,#a855f7,#ff6eb4);border:none;border-radius:6px;color:#fff;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;">Guardar</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label style="background:rgba(80,150,255,0.12);border:1px solid rgba(100,180,255,0.25);border-radius:6px;color:#a8c8ff;padding:6px 12px;font-size:11px;cursor:pointer;display:inline-block;">
+            📷 Cambiar foto de perfil
+            <input type="file" accept="image/*" style="display:none;" onchange="loadAvatarImageSettings(this)">
+          </label>
+          <button onclick="clearAvatar()" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);border-radius:6px;color:#f87171;padding:6px 12px;font-size:11px;cursor:pointer;">🗑 Quitar foto</button>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(168,85,247,0.15);border-radius:10px;padding:12px;">
+        <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:700;">Estadísticas</div>
+        <div class="setting-row" style="padding:5px 0;"><div class="setting-label">Anime OS</div><span style="color:#64748b;font-size:11px;">v1.0 — UwU Edition</span></div>
+        <div class="setting-row" style="padding:5px 0;"><div class="setting-label">Animes cargados</div><span style="color:#a855f7;font-weight:700;">${animes.length + customAnimes.length}</span></div>
+        <div class="setting-row" style="padding:5px 0;"><div class="setting-label">Notas</div><span style="color:#38bdf8;font-weight:700;">${notesData.length}</span></div>
+        <div class="setting-row" style="padding:5px 0;"><div class="setting-label">Apps ancladas</div><span style="color:#4ade80;font-weight:700;">${pinnedApps.length}</span></div>
+      </div>`,
+    datos:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:14px;">💾 Datos</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Exportar todo</div><div class="setting-desc">Descarga un .json con tus animes, notas, eventos y configuración</div></div>
+        <button class="btn-os" onclick="exportData()" style="font-size:11px;padding:6px 12px;">⬇ Exportar</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Importar datos</div><div class="setting-desc">Carga un backup exportado previamente</div></div>
+        <label style="background:rgba(80,150,255,0.15);border:1px solid rgba(100,180,255,0.3);border-radius:6px;color:#a8c8ff;padding:6px 12px;font-size:11px;cursor:pointer;">⬆ Importar<input type="file" accept=".json" style="display:none;" onchange="importData(this)"></label>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Limpiar animes custom</div></div>
+        <button onclick="if(confirm('¿Eliminar todos los animes que agregaste?')){customAnimes=[];saveCustom();renderIcons();showNotif('Animes custom eliminados');}" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:#f87171;padding:6px 12px;font-size:11px;cursor:pointer;">🗑 Limpiar</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Limpiar biblioteca de música</div></div>
+        <button onclick="if(confirm('¿Limpiar toda la música?')){musicLibrary=[];saveMusicLib();showNotif('Música eliminada');}" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:#f87171;padding:6px 12px;font-size:11px;cursor:pointer;">🗑 Limpiar música</button>
+      </div>`,
+    acerca:`<div style="text-align:center;padding:24px 16px;">
+      <div style="font-family:'Orbitron',sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 30px #a855f7,0 0 60px #ff6eb4;margin-bottom:6px;">AnimeOS</div>
+      <div style="font-size:13px;color:#a855f7;letter-spacing:3px;margin-bottom:4px;">v1.0 — UwU Edition</div>
+      <div style="font-size:11px;color:#475569;margin-bottom:20px;">Sistema Otaku</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:2.6;">✨ Siempre en tu corazón ✨</div>
+    </div>`
+  };
+  const pc=document.getElementById('settings-content');
+  if(pc)pc.innerHTML=`<div style="height:100%;overflow-y:auto;padding:4px 2px;">${panels[name]||''}</div>`;
+  if(name==='sistema')setTimeout(loadSavedAvatar,30);
+}
+
+function setAccentFull(hex,rgb){
+  pSettings.accent=hex;pSettings.accentRgb=typeof rgb==='string'?rgb:hexToRgb(hex);
+  savePSettings();applyPSettings();
+  document.querySelectorAll('.color-swatch').forEach(s=>s.style.border='3px solid transparent');
+}
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return r+','+g+','+b;
+}
+function toggleSnow(on){
+  let el=document.getElementById('snow-overlay');
+  if(!el&&on){
+    el=document.createElement('div');el.id='snow-overlay';
+    el.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;';
+    const snowCSS=`@keyframes snowfall{0%{transform:translateY(-10px) translateX(0);opacity:1;}100%{transform:translateY(calc(100vh + 10px)) translateX(40px);opacity:0;}}`;
+    const st=document.createElement('style');st.textContent=snowCSS;document.head.appendChild(st);
+    for(let i=0;i<25;i++){
+      const s=document.createElement('div');
+      s.style.cssText=`position:absolute;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;background:rgba(255,255,255,0.7);border-radius:50%;left:${Math.random()*100}%;animation:snowfall ${4+Math.random()*6}s linear ${Math.random()*5}s infinite;`;
+      el.appendChild(s);
+    }
+    document.getElementById('desktop').appendChild(el);
+  } else if(el){el.style.display=on?'block':'none';}
+}
+function applyTitlebarStyle(){
+  const styles={
+    aero:'linear-gradient(180deg,rgba(50,120,240,0.55) 0%,rgba(20,70,180,0.75) 60%,rgba(8,40,140,0.88) 100%)',
+    pink:'linear-gradient(90deg,rgba(168,85,247,0.4),rgba(255,110,180,0.3))',
+    dark:'linear-gradient(180deg,rgba(15,15,25,0.95),rgba(5,5,15,0.98))',
+    glass:'linear-gradient(180deg,rgba(200,230,255,0.25),rgba(150,180,230,0.15))'
+  };
+  const s=styles[pSettings.titlebarStyle]||styles.aero;
+  document.documentElement.style.setProperty('--aero-title',s);
+  document.querySelectorAll('.win-title').forEach(t=>t.style.background=s);
+}
+function setAccent(color,el){setAccentFull(color,hexToRgb(color));}
+function changeWallpaper(input){
+  if(input.files[0]){const r=new FileReader();r.onload=e=>{document.getElementById('os').style.backgroundImage=`url('${e.target.result}')`;};r.readAsDataURL(input.files[0]);}
+}
+function exportData(){
+  const data={
+    version:'1.0',date:new Date().toISOString(),
+    animes:customAnimes,notes:notesData,events:calEvents,
+    userdata:animeUserData,iconNames,iconImages,iconPositions,
+    pSettings,smUsername:localStorage.getItem('aos_username')||'AnimeOS',
+    smAvatar:localStorage.getItem('aos_avatar')||null
+  };
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='animeos-backup.json';a.click();URL.revokeObjectURL(u);
+  showNotif('✓ Datos exportados');
+}
+function importData(input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.animes){customAnimes=d.animes;saveCustom();}
+      if(d.notes){notesData=d.notes;saveNotes();}
+      if(d.events){calEvents=d.events;saveEvents();}
+      if(d.userdata){animeUserData=d.userdata;saveUD();}
+      if(d.iconNames){iconNames=d.iconNames;saveINames();}
+      if(d.iconImages){iconImages=d.iconImages;saveIImages();}
+      if(d.iconPositions){iconPositions=d.iconPositions;saveIPos();}
+      if(d.pSettings){pSettings={...pSettings,...d.pSettings};savePSettings();applyPSettings();}
+      if(d.smUsername){localStorage.setItem('aos_username',d.smUsername);const el=document.getElementById('sm-name-display');if(el)el.textContent=d.smUsername;}
+      if(d.smAvatar){localStorage.setItem('aos_avatar',d.smAvatar);loadSavedAvatar();}
+      renderIcons();showNotif('✓ Datos importados correctamente');
+    }catch(err){showNotif('Error al importar: archivo inválido');}
+  };
+  r.readAsText(input.files[0]);
+}
+
+/* NOTES */
+let currentNoteId=null;
+function openNotes(){
+  renderNotesUI();
+  openWindow('Notas','📝','<div id="notes-container" style="height:100%;"></div>',580,480,'notes');
+  setTimeout(()=>{renderNotesUI();if(notesData.length)selectNote(notesData[0].id);},50);
+}
+function renderNotesUI(){
+  const c=document.getElementById('notes-container');
+  if(!c)return;
+  const listHTML=notesData.map(n=>`<div class="note-item${n.id===currentNoteId?' active':''}" onclick="selectNote('${n.id}')" id="ni-${n.id}"><div class="note-item-title">${n.title||'Sin título'}</div><div class="note-item-preview">${n.body||''}</div></div>`).join('');
+  c.innerHTML=`<div class="notes-layout">
+    <div class="notes-list">
+      <div style="padding:8px 10px;"><button class="note-tool-btn" style="width:100%;" onclick="newNote()">+ Nueva nota</button></div>
+      ${listHTML}
+    </div>
+    <div style="display:flex;flex-direction:column;height:100%;">
+      <div class="notes-toolbar"><button class="note-tool-btn" onclick="saveCurrentNote()">💾 Guardar</button><button class="note-tool-btn" onclick="deleteCurrentNote()" style="color:#f87171;">🗑️ Eliminar</button></div>
+      <div style="flex:1;padding:12px;overflow-y:auto;">
+        <input id="note-title-input" placeholder="Título de la nota..." value="${currentNoteId?notesData.find(n=>n.id===currentNoteId)?.title||'':''}" style="background:transparent;border:none;border-bottom:1px solid var(--border);color:#fff;font-size:15px;font-weight:700;padding:6px 0;margin-bottom:10px;outline:none;font-family:'Noto Sans JP',sans-serif;width:100%;">
+        <textarea id="note-body-input" placeholder="Escribe tu nota aquí..." style="background:transparent;border:none;color:#cbd5e1;font-size:12px;resize:none;outline:none;line-height:1.75;font-family:'Noto Sans JP',sans-serif;width:100%;min-height:260px;">${currentNoteId?notesData.find(n=>n.id===currentNoteId)?.body||'':''}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+function selectNote(id){
+  currentNoteId=id;
+  document.querySelectorAll('.note-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('ni-'+id)?.classList.add('active');
+  const n=notesData.find(x=>x.id===id);
+  if(n){
+    const ti=document.getElementById('note-title-input');const bi=document.getElementById('note-body-input');
+    if(ti)ti.value=n.title||'';if(bi)bi.value=n.body||'';
+  }
+}
+function saveCurrentNote(){
+  if(!currentNoteId)return;
+  const ti=document.getElementById('note-title-input');const bi=document.getElementById('note-body-input');
+  const n=notesData.find(x=>x.id===currentNoteId);
+  if(n&&ti&&bi){n.title=ti.value||'Sin título';n.body=bi.value||'';saveNotes();renderNotesUI();selectNote(currentNoteId);showNotif('✓ Nota guardada');}
+}
+function newNote(){
+  const n={id:'n'+Date.now(),title:'Nueva nota',body:''};
+  notesData.unshift(n);saveNotes();currentNoteId=n.id;renderNotesUI();selectNote(n.id);
+}
+function deleteCurrentNote(){
+  if(!currentNoteId||notesData.length<=1){showNotif('No se puede eliminar la última nota');return;}
+  notesData=notesData.filter(n=>n.id!==currentNoteId);
+  saveNotes();currentNoteId=notesData[0].id;renderNotesUI();selectNote(currentNoteId);
+}
+
+/* CALENDAR XP */
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function openCalendar(){
+  openWindow('Calendario','📅','<div id="cal-root" style="height:100%;display:flex;flex-direction:column;"></div>',640,480,'calendar');
+  setTimeout(renderCalendar,50);
+}
+function renderCalendar(){
+  const root=document.getElementById('cal-root');if(!root)return;
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const today=new Date();
+  const first=new Date(calYear,calMonth,1);
+  const startDay=first.getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  let cells='';
+  for(let i=0;i<startDay;i++){
+    const d=daysInPrev-startDay+1+i;
+    cells+=`<div class="cal-cell other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    const key=`${calYear}-${calMonth}-${d}`;
+    const evs=(calEvents[key]||[]);
+    const evHTML=evs.map(e=>`<div class="cal-event">${e}</div>`).join('');
+    const dot=evs.length?`<div class="cal-event-dot"></div>`:'';
+    cells+=`<div class="cal-cell${isToday?' today':''}" onclick="addCalEvent(${d})"><div class="cal-day-num">${d}</div>${evHTML}${dot}</div>`;
+  }
+  const remaining=(7-((startDay+daysInMonth)%7))%7;
+  for(let i=1;i<=remaining;i++)cells+=`<div class="cal-cell other-month"><div class="cal-day-num">${i}</div></div>`;
+  const daysHeader=days.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  root.innerHTML=`<div class="cal-wrap">
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar()">◀</button>
+      <span class="cal-month-title">${months[calMonth]} ${calYear}</span>
+      <button class="cal-nav-btn" onclick="calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar()">▶</button>
+    </div>
+    <div class="cal-days-header">${daysHeader}</div>
+    <div class="cal-grid">${cells}</div>
+    <div style="padding:8px 12px;border-top:1px solid rgba(50,50,120,0.3);display:flex;gap:8px;align-items:center;">
+      <span style="font-size:11px;color:#7777cc;">Clic en un día para agregar evento</span>
+      <button class="cal-nav-btn" style="margin-left:auto;" onclick="calMonth=new Date().getMonth();calYear=new Date().getFullYear();renderCalendar()">Hoy</button>
+    </div>
+  </div>`;
+}
+function addCalEvent(d){
+  const ev=prompt(`Evento para el ${d}/${calMonth+1}/${calYear}:`);
+  if(ev&&ev.trim()){
+    const key=`${calYear}-${calMonth}-${d}`;
+    if(!calEvents[key])calEvents[key]=[];
+    calEvents[key].push(ev.trim());
+    saveEvents();renderCalendar();
+  }
+}
+
+/* MUSIC */
+let musicLibrary=JSON.parse(localStorage.getItem('aos_music')||'[]');
+let currentTrackIdx=-1;
+let isShuffled=false;
+let shuffleOrder=[];
+function saveMusicLib(){localStorage.setItem('aos_music',JSON.stringify(musicLibrary));}
+function fmt(s){return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;}
+
+function openMusic(){
+  const html=`<div style="display:flex;height:100%;gap:0;">
+    <!-- LEFT: player -->
+    <div style="width:220px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:14px 12px;gap:10px;border-right:1px solid var(--border);">
+      <div style="font-size:9px;color:#64748b;letter-spacing:2px;text-transform:uppercase;">Reproductor</div>
+      <div id="disc-art" style="width:110px;height:110px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:44px;animation:spin 4s linear infinite;animation-play-state:paused;overflow:hidden;flex-shrink:0;">🎵</div>
+      <div id="track-name" style="font-family:'Orbitron',sans-serif;font-size:11px;color:#fff;text-align:center;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Sin pista</div>
+      <div id="track-artist" style="font-size:10px;color:#64748b;text-align:center;">—</div>
+      <div style="width:100%;display:flex;align-items:center;gap:5px;">
+        <span style="font-size:10px;color:#64748b;min-width:28px;" id="cur-time">0:00</span>
+        <input type="range" id="seek-bar" style="flex:1;" value="0" min="0" step="1" oninput="seekTo(this.value)">
+        <span style="font-size:10px;color:#64748b;min-width:28px;text-align:right;" id="dur-time">0:00</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button onclick="prevTrack()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;cursor:pointer;font-size:12px;">⏮</button>
+        <button onclick="seekRel(-10)" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;cursor:pointer;font-size:12px;">⏪</button>
+        <button id="play-btn" onclick="togglePlay()" style="background:linear-gradient(135deg,#a855f7,#ff6eb4);border:none;border-radius:50%;width:40px;height:40px;color:#fff;cursor:pointer;font-size:18px;">▶</button>
+        <button onclick="seekRel(10)" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;cursor:pointer;font-size:12px;">⏩</button>
+        <button onclick="nextTrack()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;color:#e2e8f0;cursor:pointer;font-size:12px;">⏭</button>
+      </div>
+      <div style="width:100%;display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;">🔊</span>
+        <input type="range" id="vol-bar" style="flex:1;" value="80" min="0" max="100" step="1" oninput="setVolume(this.value)">
+      </div>
+      <div style="display:flex;gap:6px;width:100%;">
+        <button id="shuffle-btn" onclick="toggleShuffle()" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:#94a3b8;font-size:10px;padding:4px;cursor:pointer;">🔀 Aleatorio</button>
+        <button id="repeat-btn" onclick="toggleRepeat()" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:6px;color:#94a3b8;font-size:10px;padding:4px;cursor:pointer;">🔁 Repetir</button>
+      </div>
+      <audio id="audio-player" style="display:none;"></audio>
+      <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    </div>
+    <!-- RIGHT: library -->
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;">
+        <span style="font-size:10px;color:#64748b;">Biblioteca (${musicLibrary.length}/100)</span>
+        <label style="margin-left:auto;background:linear-gradient(90deg,#a855f7,#ff6eb4);border:none;border-radius:6px;color:#fff;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;">
+          + Agregar<input type="file" accept="audio/*" multiple style="display:none;" onchange="addTracks(this)">
+        </label>
+        <button onclick="clearLibrary()" style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:#f87171;font-size:11px;padding:5px 8px;cursor:pointer;">Limpiar</button>
+      </div>
+      <div id="music-list" style="flex:1;overflow-y:auto;padding:4px 0;"></div>
+    </div>
+  </div>`;
+  openWindow('Música','🎵',html,660,440,'music');
+  setTimeout(renderMusicList,50);
+  setTimeout(()=>{
+    const p=document.getElementById('audio-player');
+    if(p){
+      p.addEventListener('timeupdate',musicTimeUpdate);
+      p.addEventListener('loadedmetadata',musicMetaLoaded);
+      p.addEventListener('ended',()=>{if(document.getElementById('repeat-btn')?.dataset.on==='1')p.play();else nextTrack();});
+      p.volume=0.8;
+    }
+  },80);
+}
+function renderMusicList(){
+  const el=document.getElementById('music-list');if(!el)return;
+  if(!musicLibrary.length){el.innerHTML='<div style="text-align:center;padding:30px;color:#475569;font-size:12px;">Sin canciones. Agrega archivos de audio.</div>';return;}
+  el.innerHTML=musicLibrary.map((t,i)=>`
+    <div onclick="playTrack(${i})" style="display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.03);background:${i===currentTrackIdx?'rgba(168,85,247,0.15)':'transparent'};transition:background 0.12s;"
+      onmouseover="if(${i}!==currentTrackIdx)this.style.background='rgba(255,255,255,0.05)'"
+      onmouseout="if(${i}!==currentTrackIdx)this.style.background='transparent'">
+      <div style="width:32px;height:32px;border-radius:6px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:14px;">
+        ${t.art?`<img src="${t.art}" style="width:100%;height:100%;object-fit:cover;">`:'🎵'}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;color:${i===currentTrackIdx?'#c4b5fd':'#e2e8f0'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</div>
+        <div style="font-size:10px;color:#475569;">${t.artist||'—'}</div>
+      </div>
+      <div style="font-size:10px;color:#475569;">${t.dur||'—'}</div>
+      <button onclick="event.stopPropagation();removeTrack(${i})" style="background:transparent;border:none;color:#475569;cursor:pointer;font-size:13px;padding:2px 4px;" title="Eliminar">✕</button>
+    </div>`).join('');
+}
+function addTracks(input){
+  const files=Array.from(input.files);
+  const remaining=100-musicLibrary.length;
+  if(remaining<=0){showNotif('Límite de 100 canciones alcanzado');return;}
+  const toAdd=files.slice(0,remaining);
+  let done=0;
+  toAdd.forEach(f=>{
+    const url=URL.createObjectURL(f);
+    const name=f.name.replace(/\.[^.]+$/,'');
+    const entry={name,artist:'',dur:'',url,art:null};
+    // Try to read ID3 art via audio element
+    const tmp=new Audio(url);
+    tmp.addEventListener('loadedmetadata',()=>{
+      entry.dur=fmt(tmp.duration);
+      musicLibrary.push(entry);
+      saveMusicLib();
+      done++;
+      if(done===toAdd.length){renderMusicList();showNotif('✓ '+done+' canciones agregadas');}
+    });
+    tmp.addEventListener('error',()=>{
+      musicLibrary.push(entry);saveMusicLib();
+      done++;
+      if(done===toAdd.length){renderMusicList();showNotif('✓ '+done+' canciones agregadas');}
+    });
+  });
+}
+function playTrack(idx){
+  if(idx<0||idx>=musicLibrary.length)return;
+  currentTrackIdx=idx;
+  const t=musicLibrary[idx];
+  const p=document.getElementById('audio-player');if(!p)return;
+  p.src=t.url;p.play();
+  const pb=document.getElementById('play-btn');if(pb)pb.textContent='⏸';
+  const disc=document.getElementById('disc-art');
+  if(disc){disc.style.animationPlayState='running';disc.innerHTML=t.art?`<img src="${t.art}" style="width:100%;height:100%;object-fit:cover;">`:'🎵';}
+  const tn=document.getElementById('track-name');if(tn)tn.textContent=t.name;
+  const ta=document.getElementById('track-artist');if(ta)ta.textContent=t.artist||'—';
+  renderMusicList();
+}
+function togglePlay(){
+  const p=document.getElementById('audio-player');
+  if(!p)return;
+  if(!p.src||p.src===''){
+    if(musicLibrary.length>0)playTrack(0);
+    else{showNotif('Agrega canciones primero');return;}
+    return;
+  }
+  const pb=document.getElementById('play-btn');
+  const disc=document.getElementById('disc-art');
+  if(p.paused){p.play();if(pb)pb.textContent='⏸';if(disc)disc.style.animationPlayState='running';}
+  else{p.pause();if(pb)pb.textContent='▶';if(disc)disc.style.animationPlayState='paused';}
+}
+function seekRel(s){const p=document.getElementById('audio-player');if(p)p.currentTime=Math.max(0,p.currentTime+s);}
+function seekTo(v){const p=document.getElementById('audio-player');if(p)p.currentTime=v;}
+function setVolume(v){const p=document.getElementById('audio-player');if(p)p.volume=v/100;}
+function nextTrack(){
+  if(!musicLibrary.length)return;
+  if(isShuffled&&shuffleOrder.length){
+    const idx=shuffleOrder.shift();
+    if(!shuffleOrder.length)buildShuffleOrder();
+    playTrack(idx);
+  } else {
+    playTrack((currentTrackIdx+1)%musicLibrary.length);
+  }
+}
+function prevTrack(){
+  const p=document.getElementById('audio-player');
+  if(p&&p.currentTime>3){p.currentTime=0;return;}
+  playTrack(Math.max(0,currentTrackIdx-1));
+}
+function toggleShuffle(){
+  isShuffled=!isShuffled;
+  const b=document.getElementById('shuffle-btn');
+  if(b){b.style.background=isShuffled?'rgba(168,85,247,0.3)':'rgba(255,255,255,0.06)';b.style.color=isShuffled?'#c4b5fd':'#94a3b8';}
+  if(isShuffled)buildShuffleOrder();
+  showNotif(isShuffled?'Aleatorio activado':'Aleatorio desactivado');
+}
+function buildShuffleOrder(){
+  shuffleOrder=[...Array(musicLibrary.length).keys()].filter(i=>i!==currentTrackIdx).sort(()=>Math.random()-0.5);
+}
+function toggleRepeat(){
+  const b=document.getElementById('repeat-btn');
+  if(!b)return;
+  const on=b.dataset.on==='1';
+  b.dataset.on=on?'0':'1';
+  b.style.background=on?'rgba(255,255,255,0.06)':'rgba(168,85,247,0.3)';
+  b.style.color=on?'#94a3b8':'#c4b5fd';
+  showNotif(on?'Repetir desactivado':'Repetir activado');
+}
+function removeTrack(idx){
+  if(idx===currentTrackIdx){const p=document.getElementById('audio-player');if(p){p.pause();p.src='';}}
+  if(idx<currentTrackIdx)currentTrackIdx--;
+  musicLibrary.splice(idx,1);saveMusicLib();renderMusicList();
+}
+function clearLibrary(){
+  if(!confirm('¿Limpiar toda la biblioteca?'))return;
+  const p=document.getElementById('audio-player');if(p){p.pause();p.src='';}
+  musicLibrary=[];currentTrackIdx=-1;saveMusicLib();renderMusicList();showNotif('Biblioteca limpiada');
+}
+function musicTimeUpdate(){
+  const p=document.getElementById('audio-player');if(!p)return;
+  const sb=document.getElementById('seek-bar');const ct=document.getElementById('cur-time');
+  if(sb&&ct){sb.max=Math.floor(p.duration||0);sb.value=Math.floor(p.currentTime);ct.textContent=fmt(p.currentTime);}
+}
+function musicMetaLoaded(){
+  const p=document.getElementById('audio-player');if(!p)return;
+  const dt=document.getElementById('dur-time');if(dt)dt.textContent=fmt(p.duration);
+  const sb=document.getElementById('seek-bar');if(sb)sb.max=Math.floor(p.duration||0);
+  if(currentTrackIdx>=0&&musicLibrary[currentTrackIdx])musicLibrary[currentTrackIdx].dur=fmt(p.duration);
+}
+
+/* TERMINAL */
+function openTerminal(){
+  const allA=[...animes,...customAnimes];
+  const html=`<div id="term-output" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#4ade80;line-height:1.9;min-height:200px;"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+    <span style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#a855f7;">root@animeos:~$</span>
+    <input id="term-input" style="flex:1;background:transparent;border:none;outline:none;color:#4ade80;font-family:'Share Tech Mono',monospace;font-size:12px;" placeholder="escribe un comando..." onkeydown="if(event.key==='Enter')runCmd(this.value.trim())">
+  </div>`;
+  const win=openWindow('Terminal','⌨️',html,560,400,'terminal');
+  setTimeout(()=>{
+    termLog('AnimeOS Terminal v1.0');
+    termLog('Escribe "help" para ver comandos disponibles.');
+    termLog('');
+    termLog(`Sistema cargado con ${allA.length} animes.`);
+  },60);
+}
+function termLog(msg,color){
+  const o=document.getElementById('term-output');
+  if(!o)return;
+  const d=document.createElement('div');
+  d.style.color=color||'#4ade80';d.textContent=msg;o.appendChild(d);o.scrollTop=o.scrollHeight;
+}
+function runCmd(cmd){
+  const inp=document.getElementById('term-input');
+  if(inp)inp.value='';
+  if(!cmd)return;
+  termLog('root@animeos:~$ '+cmd,'#94a3b8');
+  const allA=[...animes,...customAnimes];
+  const c=cmd.toLowerCase().trim();
+  if(c==='help'){
+    termLog('Comandos: help, ls, list, clear, animes, count, date, whoami','#38bdf8');
+  } else if(c==='ls'||c==='list'||c==='animes'){
+    allA.forEach(a=>termLog(`  ${a.emoji} ${a.name} (${a.rating.toFixed(1)})`)  );
+  } else if(c==='count'){
+    termLog(`Total: ${allA.length} animes (${animes.length} base + ${customAnimes.length} custom)`, '#fbbf24');
+  } else if(c==='clear'){
+    document.getElementById('term-output').innerHTML='';
+  } else if(c==='date'){
+    termLog(new Date().toLocaleString('es-MX'),'#a855f7');
+  } else if(c==='whoami'){
+    termLog('otaku@animeos — usuario del sistema','#ff6eb4');
+  } else if(c.startsWith('open ')){
+    const name=c.slice(5);
+    const a=allA.find(x=>x.name.toLowerCase().includes(name));
+    if(a){openAnimeWin(a.id);termLog('Abriendo '+a.name+'...','#a855f7');}
+    else termLog('Anime no encontrado: '+name,'#f87171');
+  } else {
+    termLog('Comando no reconocido: '+cmd+'. Escribe "help".','#f87171');
+  }
+}
+
+/* ICONS */
+let iconDragState=null;
+function renderIcons(){
+  const area=document.getElementById('icons-area');
+  area.innerHTML='';
+  if(freeLayout){
+    area.style.flexDirection='unset';area.style.flexWrap='unset';area.style.overflow='hidden';
+  } else {
+    area.style.flexDirection='column';area.style.flexWrap='wrap';area.style.overflowX='auto';area.style.overflowY='hidden';
+  }
+  const allA=[...animes,...customAnimes];
+  allA.forEach(a=>area.appendChild(makeIcon(a.id,'anime',iconImages[a.id]||a.image,a.emoji,iconNames[a.id]||a.name,()=>openAnimeWin(a.id))));
+  appsDef.forEach(ap=>{
+    const fn={files:openFiles,gallery:openGallery,browser:openBrowser,calendar:openCalendar,notes:openNotes,settings:openSettings,music:openMusic,terminal:openTerminal,add:()=>openWindow('Agregar Anime','➕',addAnimeFormHTML(),640,560,'add'),quiz:openQuiz}[ap.special];
+    area.appendChild(makeIcon(ap.id,'app',iconImages[ap.id]||ap.image||null,ap.emoji,iconNames[ap.id]||ap.name,fn));
+  });
+}
+function makeIcon(id,type,imgSrc,emoji,label,dblFn){
+  const d=document.createElement('div');
+  d.className='icon';d.dataset.id=id;d.dataset.type=type;
+  const img=imgSrc?`<img src="${imgSrc}">`:`<span style="font-size:28px">${emoji}</span>`;
+  d.innerHTML=`<div class="icon-img">${img}</div><div class="icon-label">${label}</div>`;
+  d.onclick=()=>{document.querySelectorAll('.icon').forEach(i=>i.classList.remove('selected'));d.classList.add('selected');};
+  if(dblFn)d.ondblclick=dblFn;
+  if(freeLayout){
+    if(iconPositions[id]){d.style.position='absolute';d.style.left=iconPositions[id].x+'px';d.style.top=iconPositions[id].y+'px';}
+    d.addEventListener('mousedown',e=>{
+      if(e.button!==0||e.target.tagName==='INPUT')return;
+      e.stopPropagation();
+      document.querySelectorAll('.icon').forEach(i=>i.classList.remove('selected'));d.classList.add('selected');
+      const ia=document.getElementById('icons-area');
+      const rect=ia.getBoundingClientRect();
+      const dr=d.getBoundingClientRect();
+      iconDragState={el:d,id,ox:e.clientX-dr.left,oy:e.clientY-dr.top,iaRect:rect};
+    });
+  }
+  return d;
+}
+document.addEventListener('mousemove',e=>{
+  if(iconDragState){
+    const{el,id,ox,oy,iaRect}=iconDragState;
+    const nx=e.clientX-iaRect.left-ox;const ny=e.clientY-iaRect.top-oy;
+    el.style.position='absolute';el.style.left=Math.max(0,nx)+'px';el.style.top=Math.max(0,ny)+'px';el.style.zIndex='200';
+  }
+});
+document.addEventListener('mouseup',()=>{
+  if(iconDragState){
+    const{el,id}=iconDragState;
+    iconPositions[id]={x:parseInt(el.style.left)||0,y:parseInt(el.style.top)||0};
+    saveIPos();el.style.zIndex='';iconDragState=null;
+  }
+});
+
+function openAnimeWin(id){const a=[...animes,...customAnimes].find(x=>x.id===id);if(a)openWindow(iconNames[a.id]||a.name,a.emoji,animeHTML(a),700,560);}
+
+/* START MENU */
+function toggleStartMenu(){
+  const m=document.getElementById('start-menu');
+  if(!m){return;}
+  const isOpen=m.style.display==='block';
+  m.style.display=isOpen?'none':'block';
+  if(!isOpen){
+    const rec=document.getElementById('sm-recents');
+    if(rec){const all=[...animes,...customAnimes].slice(0,6);rec.innerHTML=all.map(a=>`<div class="sm-item" onclick="openAnimeWin('${a.id}');closeStart()"><span class="sm-item-icon">${(iconImages[a.id]||a.image)?`<img src="${iconImages[a.id]||a.image}" style="width:18px;height:18px;border-radius:3px;object-fit:cover;">`:a.emoji}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90px;font-size:11px;">${iconNames[a.id]||a.name}</span></div>`).join('');}
+  }
+}
+function closeStart(){const m=document.getElementById('start-menu');if(m)m.style.display='none';}
+document.addEventListener('click',e=>{
+  const m=document.getElementById('start-menu');
+  if(m&&m.style.display==='block'&&!e.target.closest('#start-menu')&&!e.target.closest('#start-btn'))closeStart();
+});
+
+/* RENAME */
+function startRename(id){
+  const ic=document.querySelector(`.icon[data-id="${id}"]`);
+  if(!ic)return;
+  const lbl=ic.querySelector('.icon-label');
+  const cur=lbl.textContent;
+  const inp=document.createElement('input');
+  inp.className='icon-label-edit';inp.value=cur;
+  inp.style.cssText='font-size:10px;background:rgba(0,20,60,0.9);border:1px solid rgba(100,180,255,0.4);border-radius:3px;color:#e8f4ff;text-align:center;width:72px;outline:none;padding:1px 3px;font-family:inherit;';
+  lbl.replaceWith(inp);inp.focus();inp.select();
+  const finish=()=>{
+    const nv=inp.value.trim()||cur;
+    iconNames[id]=nv;saveINames();
+    const nl=document.createElement('div');nl.className='icon-label';nl.textContent=nv;
+    inp.replaceWith(nl);showNotif('✓ Nombre actualizado');
+  };
+  inp.addEventListener('blur',finish);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=cur;inp.blur();}});
+}
+
+/* PET REI */
+let petAuto=false,petInterval=null,petDrag=null;
+function togglePet(){
+  const p=document.getElementById('pet-wrap');
+  if(!p)return;
+  p.style.display=p.style.display==='none'?'block':'none';
+  if(p.style.display==='none')setPetAuto(false);
+}
+function setPetAuto(val){
+  petAuto=val;clearInterval(petInterval);
+  if(val){
+    petInterval=setInterval(()=>{
+      const p=document.getElementById('pet-wrap');if(!p||p.style.display==='none')return;
+      const curL=parseInt(p.style.left)||16;const curT=parseInt(p.style.top)||(window.innerHeight-200);
+      const nl=Math.max(0,Math.min(window.innerWidth-120,curL+(Math.random()-0.5)*100));
+      const nt=Math.max(0,Math.min(window.innerHeight-130,curT+(Math.random()-0.5)*80));
+      p.style.left=nl+'px';p.style.top=nt+'px';p.style.bottom='';
+    },2000);
+  }
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const pw=document.getElementById('pet-wrap');
+  if(!pw)return;
+  pw.addEventListener('mousedown',e=>{
+    if(e.button!==0||e.target.tagName==='INPUT'||e.target.closest('#pet-ctx'))return;
+    e.preventDefault();
+    const rect=pw.getBoundingClientRect();
+    petDrag={ox:e.clientX-rect.left,oy:e.clientY-rect.top};
+    setPetAuto(false);
+  });
+  pw.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();const c=document.getElementById('pet-ctx');if(c)c.style.display=c.style.display==='block'?'none':'block';});
+  document.addEventListener('mousemove',e=>{if(petDrag){const pw2=document.getElementById('pet-wrap');pw2.style.left=(e.clientX-petDrag.ox)+'px';pw2.style.top=(e.clientY-petDrag.oy)+'px';pw2.style.bottom='';}});
+  document.addEventListener('mouseup',()=>{petDrag=null;});
+  document.addEventListener('click',e=>{if(!e.target.closest('#pet-wrap')){const c=document.getElementById('pet-ctx');if(c)c.style.display='none';}});
+});
+
+/* SETTINGS LAYOUT TOGGLE */
+function setLayoutMode(free){
+  freeLayout=free;saveLayout();renderIcons();
+  showNotif(free?'Modo libre activado — arrastra los íconos':'Modo cuadrícula activado');
+}
+
+/* USER AVATAR + NAME */
+function triggerAvatarUpload(){document.getElementById('avatar-file-input')?.click();}
+function loadAvatarImage(input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    localStorage.setItem('aos_avatar',e.target.result);
+    loadSavedAvatar();showNotif('✓ Avatar actualizado');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+function loadSavedAvatar(){
+  const src=localStorage.getItem('aos_avatar');
+  // start menu
+  const pic=document.getElementById('sm-avatar-pic');
+  const emoji=document.getElementById('sm-avatar-emoji');
+  if(src&&pic&&emoji){pic.src=src;pic.style.display='block';emoji.style.display='none';}
+  else if(pic&&emoji){pic.style.display='none';emoji.style.display='';}
+  // settings sistema panel (if open)
+  const sp=document.getElementById('sys-avatar-img');
+  const se=document.getElementById('sys-avatar-emoji');
+  if(sp&&se){
+    if(src){sp.src=src;sp.style.display='block';se.style.display='none';}
+    else{sp.style.display='none';se.style.display='';}
+  }
+}
+function loadAvatarImageSettings(input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{localStorage.setItem('aos_avatar',e.target.result);loadSavedAvatar();showNotif('✓ Foto actualizada');};
+  r.readAsDataURL(input.files[0]);
+}
+function clearAvatar(){
+  localStorage.removeItem('aos_avatar');loadSavedAvatar();showNotif('Foto eliminada');
+}
+function saveSysUsername(){
+  const inp=document.getElementById('sys-name-input');if(!inp)return;
+  const nv=inp.value.trim()||'AnimeOS';
+  localStorage.setItem('aos_username',nv);
+  const el=document.getElementById('sm-name-display');if(el)el.textContent=nv;
+  showNotif('✓ Nombre guardado: '+nv);
+}
+function editUserName(){
+  const el=document.getElementById('sm-name-display');if(!el)return;
+  const cur=el.textContent;
+  const inp=document.createElement('input');
+  inp.value=cur;
+  inp.style.cssText='background:rgba(0,20,60,0.9);border:1px solid rgba(100,180,255,0.4);border-radius:4px;color:#c8e8ff;font-size:12px;font-family:Orbitron,sans-serif;font-weight:700;width:140px;outline:none;padding:2px 6px;';
+  el.replaceWith(inp);inp.focus();inp.select();
+  const finish=()=>{
+    const nv=inp.value.trim()||cur;
+    localStorage.setItem('aos_username',nv);
+    const nl=document.createElement('div');nl.id='sm-name-display';nl.className='sm-name';nl.textContent=nv;nl.onclick=editUserName;nl.title='Clic para editar nombre';nl.style.cursor='pointer';
+    inp.replaceWith(nl);showNotif('✓ Nombre guardado');
+  };
+  inp.addEventListener('blur',finish);inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=cur;inp.blur();}});
+}
+function loadUserProfile(){
+  const name=localStorage.getItem('aos_username');
+  if(name){const el=document.getElementById('sm-name-display');if(el)el.textContent=name;}
+  loadSavedAvatar();
+}
+
+/* CLOCK */
+function clock(){
+  const el=document.getElementById('taskbar-clock');
+  if(!el)return;
+  const n=new Date();
+  const time=n.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const date=n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
+  el.innerHTML='<div style="text-align:right;line-height:1.3;"><div style="font-size:13px;">'+time+'</div><div style="font-size:10px;color:#7ab0d0;">'+date+'</div></div>';
+}
+setInterval(clock,1000);clock();
+
+/* BOOT */
+const bootLog=['Iniciando kernel Anime OS v1.0...','Cargando módulo de memoria visual...','Montando sistema de archivos ANFS...','Detectando pantalla: resolución óptima...','Cargando base de datos de animes (14 títulos)...','Inicializando motor gráfico...','Conectando con servidores de streaming...','Cargando fondos de escritorio...','Iniciando gestor de ventanas...','Cargando aplicaciones del sistema...','Activando Modulos Onichans UwU...','Sistema listo. Bienvenido a Anime OS.'];
+let logIdx=0;
+const logEl=document.getElementById('boot-log'),bar=document.getElementById('boot-bar-fill'),pct=document.getElementById('boot-pct');
+function bootStep(){
+  if(logIdx<bootLog.length){
+    const d=document.createElement('div');d.className='line';d.textContent='> '+bootLog[logIdx];
+    logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;
+    const p=Math.round(((logIdx+1)/bootLog.length)*100);
+    bar.style.width=p+'%';pct.textContent=p+'%';logIdx++;
+    setTimeout(bootStep,160+Math.random()*100);
+  } else {
+    setTimeout(()=>{
+      const bs=document.getElementById('boot');
+      bs.style.transition='opacity 0.8s';bs.style.opacity='0';
+      setTimeout(()=>{bs.style.display='none';const os=document.getElementById('os');os.style.display='flex';renderIcons();loadUserProfile();applyPSettings();renderPinned();},800);
+    },400);
+  }
+}
+setTimeout(bootStep,600);
+
+/* ================================================================
+   ANIME TEST — 50 animes, 4 dificultades
+   Format: [id, name, hint_easy, hint_medium, hint_hard, hint_otaku]
+================================================================ */
+const quizDB=[
+/* 25 POPULARES */
+['dragonball','Dragon Ball Z','Goku es un Saiyan que protege la Tierra de villanos cósmicos','Cell absorbe androides para alcanzar su forma perfecta','Toei Animation, 1989-1996. El torneo Cell Games tiene 10 episodios','El número de poder de Freezer en forma final es 120.000.000'],
+['naruto','Naruto','Un ninja con un zorro de 9 colas sellado dentro quiere ser Hokage','Naruto aprende el Rasengan con Jiraiya en apenas 3 días','Masashi Kishimoto. El examen chunin termina con la invasión de la aldea de la arena','Naruto tiene el apellido Uzumaki por ser descendiente del clan sellador'],
+['onepiece','One Piece','Un chico de goma que quiere ser el Rey de los Piratas','El arco de Marineford es el más emotivo por la muerte de Ace','Eiichiro Oda, 1999. Tiene más de 1000 episodios y capítulos','El Gol D. Roger usó el Gomu Gomu... según teorías del fandom'],
+['bleach','Bleach','Un adolescente de pelo naranja que ve fantasmas se convierte en Shinigami','Ichigo aprende Bankai en tres días gracias a Kisuke Urahara','Tite Kubo. El arco Arrancar introduce los Espada numerados del 0 al 9','El Zanpakuto de Ichigo tiene dos espíritus: Zangetsu y el Hollow interno'],
+['aot','Attack on Titan','Humanidad encerrada en muros para sobrevivir a gigantes comehumanos','La verdad sobre los titanes cambia todo en la tercera temporada','Hajime Isayama. El ODM Gear se llama Omni-Directional Mobility','Los nombres de los 9 Titanes Cambistas incluyen Titán Fundacional y Titán Martillo'],
+['fmab','Fullmetal Alchemist Brotherhood','Dos hermanos alquimistas buscan la Piedra Filosofal para recuperar sus cuerpos','El Homúnculo Envidia puede transformarse en cualquier persona','Bones, 2009. Adaptación fiel al manga de Hiromu Arakawa','El Homúnculo Pride es el hijo adoptivo del Fuhrer Bradley disfrazado de niño inocente'],
+['deathnote','Death Note','Un estudiante brillante encuentra un cuaderno que mata al escribir nombres','Light Yagami usa el nombre "Kira" y reta al detective L en un duelo mental','Tsugumi Ohba y Takeshi Obata. El manga comenzó en 2003. L muere en el capítulo 58','Las reglas del Death Note dicen que el muerto no puede resucitar aunque se borre el nombre'],
+['evangelion','Neon Genesis Evangelion','Un niño tímido pilota un robot gigante contra seres llamados Ángeles','Rei Ayanami es un clon de la madre de Shinji, Yui Ikari','Anno Hideaki, Gainax 1995. El episodio 26 fue rehecho en "The End of Evangelion"','El AT-Field es una manifestación del "ego-boundary" del alma según el guion original'],
+['hxh','Hunter x Hunter','Un niño busca a su padre hunter en un mundo de licencias especiales','El sistema Nen divide el ki en 6 categorías, siendo Especial la más rara','Yoshihiro Togashi. El arco Quimera Ants dura 61 capítulos de manga','Meruem y Komugi juegan Gungi, un juego de mesa inventado exclusivamente para la serie'],
+['demonslayer','Demon Slayer','Un joven entrena para convertir a su hermana de vuelta en humana','Las técnicas se llaman Alientos y derivan del Aliento del Sol original','Koyoharu Gotoge. Ufotable animó la serie con un nivel técnico sin precedentes','El Aliento de la Luna es el único que no deriva del Sol; Kokushibo lo creó independientemente'],
+['jjk','Jujutsu Kaisen','Un estudiante se traga un dedo maldito y queda poseído por el rey de las maldiciones','Gojo Satoru usa el Infinito para anular cualquier ataque antes de tocarlo','Gege Akutami. MAPPA animó la primera temporada. Sakuna tiene 20 dedos en total','El Dominio de Gojo sobrecarga la mente del oponente con información infinita'],
+['mha','My Hero Academia','En un mundo donde el 80% tiene superpoderes, un chico sin poderes hereda la habilidad del héroe más grande','All Might le pasa su Quirk al ver la valentía de Deku sin poderes','Kohei Horikoshi. Bones, 2016. El One for All acumula poder de cada portador anterior','Tomura Shigaraki es el nieto de la maestra de All Might, Nana Shimura'],
+['sailormoon','Sailor Moon','Una chica torpe se convierte en guerrera mágica para proteger la Tierra','Sailor Moon es la reencarnación de la Princesa Serenity de la Luna','Naoko Takeuchi. Toei, 1992. Usagi Tsukino es la protagonista','Los Sailor Starlights son chicos en el mundo real pero chicas en su forma Sailor'],
+['spiritedaway','El Viaje de Chihiro','Una niña queda atrapada en el mundo de los espíritus japoneses','Yubaba controla el nombre de sus empleados; Chihiro se convierte en Sen','Hayao Miyazaki, Studio Ghibli 2001. Ganó el Oscar a Mejor Película Animada','El No-Face no tenía identidad; absorbía la personalidad del entorno que lo rodeaba'],
+['yourname','Kimi no Na wa','Dos adolescentes de ciudades distintas intercambian cuerpos misteriosamente','Mitsuha es del pueblo Itomori y Taki es de Tokio; no saben el nombre del otro al inicio','Makoto Shinkai, 2016. La película más taquillera del anime hasta ese momento','El hilo de kuchikamizake actúa como catalizador físico del intercambio temporal'],
+['cowboybebop','Cowboy Bebop','Cazarrecompensas en el espacio que viajan en la nave Bebop','Spike Spiegel practica Jeet Kune Do, el arte marcial de Bruce Lee','Shinichiro Watanabe, 1998. La banda sonora de Yoko Kanno mezcla jazz, blues y rock','El episodio "Toys in the Attic" es un homenaje directo a la película Alien de 1979'],
+['steinsgate','Steins Gate','Un científico autodeclarado construye un microondas que envía mensajes al pasado','El "Reading Steiner" de Okabe le permite recordar las líneas temporales alteradas','5pb y Nitroplus. Basado en el videojuego de 2009. La "divergence" mide diferencias entre mundos','El atractor d=1.048596 es el único punto donde Kurisu vive y SERN no domina el mundo'],
+['codegeass','Code Geass','Un príncipe exiliado usa poderes mentales para liderar una revolución','Lelouch usa el alias Zero y funda la Orden de los Caballeros Negros','Sunrise 2006. Lelouch tiene el Geass en el ojo izquierdo. Dos temporadas más películas','El Geass de C.C. original era hacer que cualquiera la amara, lo que la llevó a la inmortalidad'],
+['rezero','Re:Zero','Un joven en otro mundo descubre que puede revivir al morir','Betelgeuse Romanée-Conti es el obispo del pecado de la Pereza y tiene 77 dedos','Tappei Nagatsuki. Cada muerte de Subaru activa el poder "Retorno por Muerte"','El origen del poder de Subaru está vinculado a la Bruja del Envidia, Satella herself'],
+['madoka','Mahou Shoujo Madoka Magica','Una chica recibe una propuesta de un adorable ser para convertirse en mágica','El verdadero antagonista lleva la cuenta de entropía del universo a nivel cósmico','Akiyuki Shinbo / Gen Urobuchi. Shaft 2011. Kyubey no tiene emociones ni moral','Las Gem Souls de las mahou shoujo contienen sus almas fuera de sus cuerpos corporales'],
+['lain','Serial Experiments Lain','Una niña introvertida recibe correos de una compañera muerta y entra en La Wired','Lain descubre que existe en múltiples capas de realidad simultáneamente','Yoshitoshi ABe diseño. Ryutaro Nakamura dirección. Triangle Staff, 1998','El concepto de La Wired predice en años la cultura de internet y redes sociales reales'],
+['vinlandSaga','Vinland Saga','Un joven vikingo busca vengar la muerte de su padre en la Europa medieval','Askeladd revela ser descendiente de la realeza bretona en el arco de Mercia','Makoto Yukimura. WIT Studio animó la primera temporada. Basada en sagas nórdicas reales','Thorfinn pierde su espada y debe entrenarse sin ella durante años en el arco de la granja'],
+['frieren','Frieren: Beyond Journey End','Una elfa que sobrevivió a la derrota del Demon King tarda 80 años en entender a sus amigos','Frieren llora al releer hechizos que Himmel le enseñó porque finalmente entiende el afecto','Kanehito Yamada. Madhouse 2023. Explora la percepción del tiempo inmortal vs mortal','El nombre Frieren en alemán significa "congelar/helarse"; representa su estado emocional inicial'],
+['banana','Banana Fish','Un joven líder de banda en Nueva York investiga la sustancia Banana Fish','Ash Lynx a los 17 años domina toda la delincuencia organizada de Manhattan','Akimi Yoshida. MAPPA 2018. Original de los 80s actualizado a la era moderna','El nombre Banana Fish viene de un cuento de J.D. Salinger: "Un día perfecto para el pez plátano"'],
+['ippo','Hajime no Ippo','Un estudiante tímido que era acosado descubre el boxeo y decide convertirse en campeón','Ippo aprende la Dempsey Roll, su técnica especial, observando a un oso en el zoológico','George Morikawa. Madhouse. Comenzó en 1989 en Weekly Shonen Champion, más de 1400 capítulos','La técnica Dempsey Roll fue usada realmente por el boxeador real Jack Dempsey en los años 20'],
+
+/* 25 MENOS POPULARES / CLÁSICOS CON ESENCIA */
+['sailor2','Sailor Moon Stars','Las Sailor Scouts enfrentan a Sailor Galaxia, la guerrera más poderosa de la galaxia','Las Three Lights son chicos en el mundo real pero chicas en su forma Sailor Warriors','Toei, 1996. La 5ta temporada de Sailor Moon. Controversialmente no traducida en algunos países','Los Sailor Starlights usan su Star Seed para ocultarse; su princesa Kakyuu busca protección'],
+['highscoregirl2','High Score Girl II','Un chico y una chica que no se expresan verbalmente se conectan a través de videojuegos de los 90','Haruo espera a Akira frente al arcade durante una tormenta porque sabe que ella irá ahí','J.C. Staff. La segunda temporada introduce a Koharu Hidaka como rival sentimental directa','Akira se comunica casi exclusivamente con expresiones faciales y acciones; casi no habla'],
+['haruhi','La Melancolía de Haruhi Suzumiya','Una chica que no sabe que tiene poderes cósmicos funda un club escolar de lo sobrenatural','Kyon es el único que puede interactuar con Haruhi sin que ella distorsione la realidad','Kyoto Animation 2006. Los episodios se emitieron fuera de orden cronológico deliberadamente','Haruhi sin saberlo creó el Data Overmind, viajeros del tiempo y espers simultáneamente'],
+['clannad','Clannad After Story','Un estudiante problemático y una chica enferma forman una familia que enfrenta la pérdida más dura','El arco de After Story trata sobre la paternidad y la pérdida; es de los más devastadores','Kyoto Animation 2007-2008. El "Illusionary World" es paralelo a la realidad principal','El título "Clannad" significa familia en irlandés gaélico'],
+['anohana','Ano Hana','Un grupo de amigos vuelve a reunirse para ayudar al fantasma de su amiga de infancia','Menma insiste en que su deseo no tiene que ver con irse al cielo, lo que confunde a todos','Masayuki Ando 2011. Título completo es "Ano Hi Mita Hana no Namae wo Bokutachi wa Mada Shiranai"','El nombre completo de Menma es Meiko Honma; "Menma" es un apodo que pusieron sus amigos de niños'],
+['toradora','Toradora','La chica más temida de la escuela y el chico más intimidante resultan ser los más inofensivos','Ryuji limpia y cocina; Taiga no puede vivir sola. Se ayudan mutuamente para conquistar a sus crushes','J.C.Staff 2008. Basado en la novela de Yuyuko Takemiya. Toradora = Tiger + Dragon','El nombre combina "Tora" (tigre, Taiga) y "Dora" (abreviatura de dragón, Ryuji)'],
+['shigatsu','Your Lie in April','Un pianista que dejó de escuchar su propia música conoce a una violinista que cambia su vida','Kousei no puede escuchar las notas que toca después de la muerte traumática de su madre','Naoshi Arakawa. A-1 Pictures 2014. El título japonés es "Shigatsu wa Kimi no Uso"','Kaori le mintió a Kousei sobre que le gustaba Watari para acercarse a él; siempre le gustó él'],
+['mushishi','Mushishi','Un hombre de pelo blanco viaja por el Japón rural investigando seres primordiales invisibles','Los Mushi son seres entre la vida y la no-vida, sin consciencia ni maldad alguna','Yuki Urushibara. Cada episodio es autoconclusivo. Ginko tiene el ojo tapado para contener un Mushi','Ginko no puede quedarse en un lugar mucho tiempo porque los Mushi se acumulan cerca de él'],
+['samurai_champloo','Samurai Champloo','Dos samurais con estilos opuestos viajan con una chica buscando al samurai que huele a girasoles','Jin usa kenjutsu clásico; Mugen usa capoeira y breakdance en su estilo único','Shinichiro Watanabe, Manglobe 2004. La banda sonora mezcla hip-hop con época Edo del siglo XVII','El samurai que huele a girasoles que busca Fuu es en realidad su propio padre'],
+['erased','Erased','Un hombre viaja al pasado en su mente para evitar asesinatos que ocurrirán en el futuro','La serie se llama "Boku dake ga Inai Machi" (La ciudad donde solo yo no existo)','Kei Sanbe. El Revival funciona justo antes de un accidente, no en momentos aleatorios','El color azul en el opening simboliza la inocencia de la infancia que Satoru trata de proteger'],
+['parasyte','Parasyte','Un estudiante evita que un parásito tome su cerebro y este termina fusionado con su mano','Migi (Derecha en japonés) es el nombre del parásito que vive en la mano de Shinichi Izumi','Hitoshi Iwaaki. Madhouse animó la serie. Shinichi cambia de personalidad a lo largo de la historia','Los parásitos toman el cerebro del host en los primeros segundos; Migi falló por el auricular'],
+['paprika','Paprika','Una terapia experimental que comparte sueños es robada y las pesadillas invaden la realidad','El "Parade" de pesadillas combina objetos cotidianos en un desfile surrealista que invade todo','Satoshi Kon, Madhouse 2006. Christopher Nolan confirmó que Inception se inspiró en Paprika','La terapeuta Paprika es el alter ego que Atsuko no puede ser en la realidad: libre y sin restricciones'],
+['planetes','Planetes','Recolectores de basura espacial en el año 2075 trabajan en un oficio ignorado pero vital','Hachimaki quiere ir a Júpiter y sacrifica sus relaciones para lograrlo','Makoto Yukimura. Sunrise 2003. La representación de la física espacial es una de las más precisas','La basura espacial del anime es un problema real que la ESA ya monitoreaba cuando salió el anime'],
+['nana','Nana','Dos chicas con el mismo nombre comparten apartamento en Tokio y viven vidas muy distintas','Una Nana toca el bajo en una banda punk; la otra busca a su novio y sueña con casarse','Ai Yazawa. Madhouse 2006. La serie quedó inconclusa por enfermedad de la autora en 2009','El grupo de punk de Nana Osaki se llama BLAST; el de su exnovio Ren se llama Trapnest'],
+['ping_pong','Ping Pong The Animation','Dos amigos con estilos completamente distintos se reencuentran en el mundo competitivo del ping pong','El Héroe que Peko espera no es otro sino él mismo; el héroe solo existe en quienes creen','Taiyou Matsumoto. Tatsunoko 2014. La animación intencionalmente cruda es de Masaaki Yuasa','Smile limita sus propias habilidades conscientemente porque no encuentra significado en ganar'],
+['kids_slope','Kids on the Slope','En los años 60, un estudiante clásico de piano descubre el jazz a través del baterista del barrio','La improvisación del jazz se vuelve la metáfora central de las relaciones entre los personajes','Yuki Tanaka. MAPPA, Shinichiro Watanabe 2012. La música fue supervisada por Yoko Kanno','La escena del concierto en la iglesia es considerada una de las mejores del anime musical'],
+['made_in_abyss','Made in Abyss','Dos niños descienden a una fosa de miles de metros llena de reliquias peligrosas','La maldición del Abismo causa efectos físicos terribles al ascender; abajo es más seguro','Akihito Tsukushi. Kinema Citrus 2017. Cada capa tiene una maldición ascendente más severa','Reg es en realidad un Hollow diseñado para proteger a Lyza, la madre de Riko'],
+['houseki','Houseki no Kuni','Seres de gemas deben luchar contra seres lunares que quieren convertirlos en decoraciones','Phosphophyllite empieza como la gema más débil pero busca ayudar y termina transformándose','Haruko Ichikawa. Orange CG 2017. El CGI es revolucionario; cada movimiento refleja la rigidez de gemas','Las gemas son almas de humanos fusionadas con minerales en un experimento budista fallido'],
+['tatami','Tatami Galaxy','Un estudiante universitario revive repetidamente su primer año buscando la vida color de rosa','En cada loop elige un club diferente pero siempre termina igual porque el problema es él mismo','Tomihiko Morimi. Madhouse, Masaaki Yuasa 2010. El narrador habla a velocidad casi incomprensible','Solo en el episodio 11 el estudiante acepta su vida ordinaria y todos los loops colapsan en uno'],
+['now_and_then','Now and Then, Here and There','Un niño japonés optimista es transportado a un futuro post-apocalíptico de extrema brutalidad','Shu mantiene su optimismo ante todo; la serie fue criticada por ser más dura que cualquier shonen','Akitaro Daichi. AIC 1999. La serie tiene contenido extremadamente oscuro para ser un anime de acción','El villano Hamdo es clínicamente insano con episodios de pánico; su psicología fue consultada'],
+['haibane','Haibane Renmei','Seres con alas pequeñas y halos imperfectos viven en una ciudad cerrada que no pueden abandonar','Las manchas de pecado en las alas de los Haibane reflejan su angustia interior no resuelta','Yoshitoshi ABe. Radix 2002. La historia es una alegoría del purgatorio o la reconciliación espiritual','La Vuelta del Día del Vuelo es el momento en que un Haibane acepta su culpa y puede partir'],
+['spice_wolf','Spice and Wolf','Un mercader medieval viaja con una diosa lobo pagana que lleva siglos dormida en los trigos','Lawrence y Holo negocian juntos; ella tiene siglos de experiencia económica y él conocimientos prácticos','Isuna Hasekura. Brain\'s Base 2008. La economía medieval fue consultada con historiadores reales','El conflicto entre Holo y la Iglesia refleja la tensión histórica real entre paganismo y monoteísmo'],
+['natsume','Natsume Book of Friends','Un joven que ve yokai hereda el libro de su abuela con los nombres de espíritus que la sirvieron','Devolver los nombres a los yokai es el arco central; cada devolución es un episodio autoconclusivo','Yuki Midorikawa. Brain\'s Base / Shuka 2008. Tiene 6 temporadas y el manga sigue publicándose','El Nyanko-sensei es el yokai Madara, uno de los más poderosos, que sirve a Natsume por el libro'],
+['bocchi','Bocchi the Rock','Una chica con ansiedad social extrema que toca guitarra sola se une a una banda y debe actuar en vivo','Bocchi tiene su propio canal de YouTube como Guitar Hero pero nadie sabe quién es ella','Cloverworks 2022. Basado en el manga de Aki Hamaji. Los conciertos son en Shimokitazawa','El nombre Bocchi viene de "hitoribocchi" que significa estar completamente solo en japonés'],
+];
+
+/* Quiz state */
+let quizState=null;
+let quizTimer=null;
+
+const diffConfig={
+  facil:  {label:'Fácil',      icon:'⭐',hintIdx:0,questions:10,timeLimit:30,desc:'Premisa básica del anime'},
+  medio:  {label:'Medio',      icon:'⚡',hintIdx:1,questions:15,timeLimit:25,desc:'Detalles del plot y personajes'},
+  dificil:{label:'Difícil',    icon:'💀',hintIdx:2,questions:20,timeLimit:20,desc:'Datos técnicos y arcos'},
+  otaku:  {label:'Modo Otaku', icon:'🔥',hintIdx:3,questions:25,timeLimit:15,desc:'Ultra específico para fans reales'}
+};
+
+const funnyPhrases={
+  win:[
+    '¡Eres el verdadero Hokage del conocimiento otaku! 🍜',
+    '¡Desbloqueaste el Susanoo de la cultura anime! ⚡',
+    '¡PLUS ULTRA en conocimiento de anime! 💥',
+    '¡Eres el maestro Hunter x Hunter! Togashi ya se rindió pero tú no! 😤',
+    '¡Tu nivel de poder supera al de Saitama! 👊',
+    '¡Gojo Satoru dice: "El más grande del mundo eres tú"! 🔵',
+    '¡Rimuru te nombra gobernador del reino del conocimiento! 👑',
+    '¡El Death Note ya tiene tu nombre escrito: Leyenda del Anime! 📓'
+  ],
+  lose:[
+    '¡Necesitas más entrenamiento, joven padawan del anime! 😅',
+    '¡Eres como Goku frente a Beerus: necesitas más tiempo de roca! 🐱',
+    '¡Bocchi tocaría guitarra nerviosa a tu lado! 🎸',
+    '¡Hasta Yui de K-On sabe más que tú... y ella no sabe nada! 🍰',
+    '¡Eres el Aqua de los conocedores de anime: inútil pero amado! 💧',
+    '¡Ni siquiera Shinji se rindió tanto como tu cerebro hoy! 😭',
+    '¡Deku dice: "No te rindas, sigue viendo anime"! 💪',
+    '¡El Gintoki de tu cerebro está comiendo dulces en lugar de estudiar! 🍭'
+  ]
+};
+
+function openQuiz(){
+  const html='<div id="quiz-root" style="height:100%;display:flex;flex-direction:column;overflow:hidden;"></div>';
+  openWindow('Anime Test','🎮',html,680,520,'quiz');
+  setTimeout(renderQuizStart,60);
+}
+
+function renderQuizStart(){
+  const root=document.getElementById('quiz-root');
+  if(!root)return;
+  root.innerHTML=`
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:0;padding:20px;text-align:center;overflow-y:auto;">
+    <div style="font-size:44px;margin-bottom:8px;">🎮</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:#fff;text-shadow:0 0 20px var(--purple);margin-bottom:4px;">ANIME TEST</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:24px;">${quizDB.length} animes — ¿Cuántos reconoces?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:480px;margin-bottom:16px;">
+      ${Object.entries(diffConfig).map(([k,v])=>`
+      <div onclick="startQuiz('${k}')" style="cursor:pointer;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);border-radius:14px;padding:18px 14px;transition:all 0.18s;text-align:left;"
+        onmouseover="this.style.background='rgba(168,85,247,0.2)';this.style.borderColor='rgba(168,85,247,0.55)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.background='rgba(168,85,247,0.08)';this.style.borderColor='rgba(168,85,247,0.25)';this.style.transform='translateY(0)'">
+        <div style="font-size:22px;margin-bottom:6px;">${v.icon}</div>
+        <div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">${v.label}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">${v.desc}</div>
+        <div style="font-size:10px;color:#64748b;">${v.questions} preguntas · ${v.timeLimit}s cada una</div>
+      </div>`).join('')}
+    </div>
+    <div style="font-size:10px;color:#475569;">Necesitas 80% para ganar · Clic en la dificultad para empezar</div>
+  </div>`;
+}
+
+function startQuiz(diff){
+  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
+  const cfg=diffConfig[diff];
+  const shuffled=[...quizDB].sort(()=>Math.random()-0.5);
+  const selected=shuffled.slice(0,cfg.questions);
+  quizState={diff,cfg,questions:selected,idx:0,score:0};
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const root=document.getElementById('quiz-root');
+  if(!root||!quizState)return;
+  const{cfg,questions,idx}=quizState;
+  if(idx>=questions.length){renderQuizResult();return;}
+
+  const q=questions[idx];
+  const hint=q[2+cfg.hintIdx];
+  const correctName=q[1];
+  const wrongPool=quizDB.filter(x=>x[0]!==q[0]).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[correctName,...wrongPool.map(w=>w[1])].sort(()=>Math.random()-0.5);
+  const pct=Math.round((idx/cfg.questions)*100);
+
+  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
+  let timeLeft=cfg.timeLimit;
+
+  root.innerHTML=`
+  <div style="display:flex;flex-direction:column;height:100%;">
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;">
+      <span style="font-size:11px;color:#94a3b8;white-space:nowrap;">Pregunta ${idx+1}/${cfg.questions}</span>
+      <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:3px;height:5px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--purple),#ff6eb4);transition:width 0.3s;"></div>
+      </div>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--blue);min-width:32px;text-align:right;" id="q-timer">${timeLeft}s</span>
+      <span style="font-size:11px;color:#4ade80;white-space:nowrap;">✓ ${quizState.score}</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 18px;gap:14px;overflow-y:auto;">
+      <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:12px;padding:14px 16px;">
+        <div style="font-size:9px;color:var(--purple);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-weight:700;">${cfg.label} — Pista</div>
+        <div style="font-size:13px;color:#e2e8f0;line-height:1.75;">${hint}</div>
+      </div>
+      <div style="font-size:11px;color:#64748b;text-align:center;">¿De qué anime es esta descripción?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="quiz-opts">
+        ${opts.map((o,i)=>`<button id="qopt-${i}" data-correct="${o===correctName}" data-answered="0" onclick="answerQuiz(this,${JSON.stringify(o===correctName)},${JSON.stringify(correctName)})" style="background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.25);border-radius:10px;color:#e2e8f0;padding:12px 10px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;text-align:left;line-height:1.4;transition:all 0.15s;"
+          onmouseover="if(this.dataset.answered==='0')this.style.background='rgba(168,85,247,0.18)'"
+          onmouseout="if(this.dataset.answered==='0')this.style.background='rgba(255,255,255,0.05)'">${o}</button>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  quizTimer=setInterval(()=>{
+    timeLeft--;
+    const el=document.getElementById('q-timer');
+    if(el){el.textContent=timeLeft+'s';el.style.color=timeLeft<=5?'#f87171':timeLeft<=10?'#fbbf24':'var(--blue)';}
+    if(timeLeft<=0){
+      clearInterval(quizTimer);quizTimer=null;
+      timeoutQuiz(correctName);
+    }
+  },1000);
+}
+
+function answerQuiz(btn,isCorrect,correctName){
+  if(btn.dataset.answered!=='0')return;
+  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
+  document.querySelectorAll('#quiz-opts button').forEach(b=>{b.dataset.answered='1';b.style.cursor='default';b.onmouseover=null;b.onmouseout=null;});
+  if(isCorrect){
+    btn.style.background='rgba(74,222,128,0.25)';btn.style.borderColor='#4ade80';btn.style.color='#4ade80';
+    quizState.score++;
+  } else {
+    btn.style.background='rgba(248,113,113,0.2)';btn.style.borderColor='#f87171';btn.style.color='#f87171';
+    document.querySelectorAll('#quiz-opts button').forEach(b=>{
+      if(b.textContent.trim()===correctName){b.style.background='rgba(74,222,128,0.25)';b.style.borderColor='#4ade80';b.style.color='#4ade80';}
+    });
+  }
+  quizState.idx++;
+  setTimeout(renderQuizQuestion,1300);
+}
+
+function timeoutQuiz(correctName){
+  document.querySelectorAll('#quiz-opts button').forEach(b=>{
+    b.dataset.answered='1';b.style.cursor='default';
+    if(b.textContent.trim()===correctName){b.style.background='rgba(74,222,128,0.25)';b.style.borderColor='#4ade80';}
+    else b.style.opacity='0.35';
+  });
+  quizState.idx++;
+  setTimeout(renderQuizQuestion,1400);
+}
+
+function renderQuizResult(){
+  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
+  const root=document.getElementById('quiz-root');
+  if(!root||!quizState)return;
+  const{score,cfg,questions}=quizState;
+  const total=questions.length;
+  const pct=Math.round((score/total)*100);
+  const won=pct>=80;
+  const phrases=funnyPhrases[won?'win':'lose'];
+  const phrase=phrases[Math.floor(Math.random()*phrases.length)];
+  const stars=pct>=95?5:pct>=80?4:pct>=65?3:pct>=50?2:1;
+
+  root.innerHTML=`
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;gap:12px;overflow-y:auto;">
+    <div style="font-size:50px;">${won?'🏆':'😅'}</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:${won?'#4ade80':'#f87171'};">${won?'¡GANASTE!':'SIGUE INTENTANDO'}</div>
+    <div style="font-size:22px;">${'⭐'.repeat(stars)}${'☆'.repeat(5-stars)}</div>
+    <div style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.25);border-radius:16px;padding:16px 28px;">
+      <div style="font-family:'Orbitron',sans-serif;font-size:38px;font-weight:900;color:${won?'#4ade80':'#f87171'};">${pct}%</div>
+      <div style="font-size:13px;color:#94a3b8;margin-top:4px;">${score} / ${total} correctas</div>
+    </div>
+    <div style="font-size:12px;color:#c4b5fd;max-width:400px;line-height:1.7;background:rgba(168,85,247,0.08);border-radius:10px;padding:12px 16px;">${phrase}</div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button onclick="startQuiz('${quizState.diff}')" style="background:linear-gradient(90deg,var(--purple),#ff6eb4);border:none;border-radius:8px;color:#fff;padding:10px 20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;">JUGAR DE NUEVO</button>
+      <button onclick="renderQuizStart()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;color:#e2e8f0;padding:10px 20px;font-size:12px;cursor:pointer;">CAMBIAR DIFICULTAD</button>
+    </div>
+    <div style="font-size:10px;color:#475569;">Mínimo para ganar: 80%</div>
+  </div>`;
+}
+</script>
+</body>
+</html>
