@@ -288,19 +288,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;}
     <div class="sm-col">
       <div class="sm-col-title">Aplicaciones</div>
       <div class="sm-item" onclick="openFiles();closeStart()"><span class="sm-item-icon">📁</span>Archivos</div>
-      <div class="sm-item" onclick="openGallery();closeStart()"><span class="sm-item-icon">🖼️</span>Galería</div>
-      <div class="sm-item" onclick="openBrowser();closeStart()"><span class="sm-item-icon">🌐</span>Navegador</div>
+      <div class="sm-item" onclick="openGallery();closeStart()"><span class="sm-item-icon"><img src="IMG.png" style="width:18px;height:18px;object-fit:contain;" onerror="this.outerHTML='🖼️'"></span>Galería</div>
+      <div class="sm-item" onclick="openBrowser();closeStart()"><span class="sm-item-icon"><img src="NA.png" style="width:18px;height:18px;object-fit:contain;" onerror="this.outerHTML='🌐'"></span>Navegador</div>
       <div class="sm-item" onclick="openMusic();closeStart()"><span class="sm-item-icon">🎵</span>Música</div>
       <div class="sm-item" onclick="openNotes();closeStart()"><span class="sm-item-icon">📝</span>Notas</div>
       <div class="sm-item" onclick="openCalendar();closeStart()"><span class="sm-item-icon">📅</span>Calendario</div>
-      <div class="sm-item" onclick="openTerminal();closeStart()"><span class="sm-item-icon">⌨️</span>Terminal</div>
+      <div class="sm-item" onclick="openTerminal();closeStart()"><span class="sm-item-icon"><img src="T.png" style="width:18px;height:18px;object-fit:contain;" onerror="this.outerHTML='⌨️'"></span>Terminal</div>
     </div>
     <div class="sm-col" style="border-left:1px solid rgba(100,180,255,0.12);">
       <div class="sm-col-title">Sistema</div>
       <div class="sm-item" onclick="openSettings();closeStart()"><span class="sm-item-icon">⚙️</span>Ajustes</div>
       <div class="sm-item" onclick="openWindow('Agregar Anime','➕',addAnimeFormHTML(),640,560,'add');closeStart()"><span class="sm-item-icon">➕</span>Agregar Anime</div>
-      <div class="sm-item" onclick="openQuiz();closeStart()"><span class="sm-item-icon">🎮</span>Test de Anime</div>
-      <div class="sm-item" onclick="togglePet();closeStart()"><span class="sm-item-icon">🐱</span>Mascota Rei</div>
+      <div class="sm-item" onclick="openQuiz();closeStart()"><span class="sm-item-icon"><img src="TA.png" style="width:18px;height:18px;object-fit:contain;" onerror="this.outerHTML='🎮'"></span>Anime Test</div>
+      <div class="sm-item" onclick="togglePet();closeStart()"><span class="sm-item-icon">🐱</span>Mascota</div>
       <div class="sm-divider"></div>
       <div class="sm-col-title">Recientes</div>
       <div id="sm-recents"></div>
@@ -514,11 +514,11 @@ function feelingsHTML(a){
     <div class="section-label" style="margin-top:0;margin-bottom:10px;">Tu experiencia personal</div>
     <div style="margin-bottom:8px;">
       <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">¿Cómo me hizo sentir?</div>
-      <textarea id="feel-f-${a.id}" placeholder="Escribe cómo te hizo sentir..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;">${ud.feelings||''}</textarea>
+      <textarea id="feel-f-${a.id}" placeholder="Escribe cómo te hizo sentir..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;" onblur="saveFeels('${a.id}')">${ud.feelings||''}</textarea>
     </div>
     <div style="margin-bottom:10px;">
       <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Mi opinión</div>
-      <textarea id="feel-o-${a.id}" placeholder="Tu opinión personal..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;">${ud.opinion||''}</textarea>
+      <textarea id="feel-o-${a.id}" placeholder="Tu opinión personal..." style="width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:5px;color:#b8d0e8;padding:6px 8px;font-size:11px;font-family:'Noto Sans JP',sans-serif;resize:vertical;min-height:50px;outline:none;" onblur="saveFeels('${a.id}')">${ud.opinion||''}</textarea>
     </div>
     <div style="margin-bottom:10px;">
       <div style="font-size:10px;color:var(--pink);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">¿Lo vería de nuevo?</div>
@@ -643,6 +643,23 @@ document.getElementById('ctx-delete').onclick=()=>{if(ctxTarget)deleteAnime(ctxT
 document.addEventListener('click',e=>{if(!e.target.closest('#ctx-menu'))hideCtx();});
 function hideCtx(){document.getElementById('ctx-menu').style.display='none';}
 
+let unpinTargetId=null;
+function showUnpinModal(id,label){
+  unpinTargetId=id;
+  const m=document.getElementById('unpin-modal');
+  const msg=document.getElementById('unpin-msg');
+  if(msg)msg.textContent='¿Desanclar "'+label+'" de la barra de tareas?';
+  if(m)m.style.display='flex';
+}
+function confirmUnpin(){
+  if(unpinTargetId){
+    pinnedApps=pinnedApps.filter(x=>x.id!==unpinTargetId);
+    savePinned();renderPinned();showNotif('Desanclado');
+  }
+  unpinTargetId=null;
+  document.getElementById('unpin-modal').style.display='none';
+}
+
 /* ── PINNED APPS ── */
 let pinnedApps=JSON.parse(localStorage.getItem('aos_pinned')||'[]');
 function savePinned(){localStorage.setItem('aos_pinned',JSON.stringify(pinnedApps));}
@@ -668,12 +685,10 @@ function renderPinned(){
         }[p.special];if(fn)fn();
       }
     };
-    // right click → unpin
+    // right click → unpin custom modal
     btn.addEventListener('contextmenu',e=>{
       e.preventDefault();e.stopPropagation();
-      if(confirm('¿Desanclar "'+p.label+'" de la barra?')){
-        pinnedApps=pinnedApps.filter(x=>x.id!==p.id);savePinned();renderPinned();
-      }
+      showUnpinModal(p.id,p.label);
     });
     bar.appendChild(btn);
   });
@@ -838,16 +853,53 @@ function openBrowser(){
 }
 
 function openGallery(){
+  // Collect all images used in the system
   const all=[...animes,...customAnimes];
-  const items=all.map(a=>`<div style="cursor:pointer;" ondblclick="openAnimeWin('${a.id}')">
-    <div class="gallery-item">${a.image?`<img src="${a.image}" alt="${a.name}">`:`<span class="gal-emoji">${a.emoji}</span>`}</div>
-    <div class="gallery-item-title">${a.name}</div>
-  </div>`).join('');
-  const html=`<div>
-    <div style="margin-bottom:12px;font-size:12px;color:#64748b;">${all.length} portadas — doble clic para abrir</div>
-    <div class="gallery-grid">${items}</div>
+  const imgs=[];
+  // Anime covers
+  all.forEach(a=>{
+    const src=iconImages[a.id]||a.image;
+    if(src)imgs.push({src,label:iconNames[a.id]||a.name,type:'Portada anime',id:a.id});
+  });
+  // Wallpaper
+  const wps=document.getElementById('os')?.style.backgroundImage;
+  if(wps&&wps!=='url(\'OS7.png\')'&&wps.startsWith('url'))imgs.push({src:wps.slice(5,-2),label:'Fondo de pantalla',type:'Fondo'});
+  // User avatar
+  const av=localStorage.getItem('aos_avatar');
+  if(av)imgs.push({src:av,label:'Avatar de usuario',type:'Avatar'});
+  // App custom icons
+  appsDef.forEach(ap=>{const src=iconImages[ap.id];if(src)imgs.push({src,label:iconNames[ap.id]||ap.name,type:'Ícono de app'});});
+
+  const items=imgs.length?imgs.map((img,i)=>`
+    <div style="cursor:pointer;display:flex;flex-direction:column;gap:4px;" ondblclick="openImageFull('${i}')">
+      <div style="aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);display:flex;align-items:center;justify-content:center;">
+        <img src="${img.src}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+      </div>
+      <div style="font-size:10px;color:#e2e8f0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${img.label}</div>
+      <div style="font-size:9px;color:#64748b;text-align:center;">${img.type}</div>
+    </div>`).join('')
+    :'<div style="text-align:center;padding:40px;color:#475569;font-size:12px;">Sin imágenes guardadas en el sistema todavía.<br>Agrega portadas a tus animes o cambia el fondo.</div>';
+
+  const html=`<div style="height:100%;display:flex;flex-direction:column;">
+    <div style="padding:8px 12px;border-bottom:1px solid var(--border);font-size:11px;color:#64748b;flex-shrink:0;">
+      Todas las imágenes usadas en Anime OS · ${imgs.length} imagen(es)
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:12px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;">${items}</div>
+    </div>
   </div>`;
+  galleryFullImgs=imgs;
   openWindow('Galería','🖼️',html,640,500,'gallery');
+}
+let galleryFullImgs=[];
+function openImageFull(idx){
+  if(!galleryFullImgs[idx])return;
+  const img=galleryFullImgs[idx];
+  openWindow(img.label,'🖼️',`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:center;">
+    <img src="${img.src}" style="max-width:100%;max-height:360px;border-radius:8px;object-fit:contain;">
+    <div style="font-size:11px;color:#94a3b8;">${img.type} · ${img.label}</div>
+    <a href="${img.src}" download="animeos-image.png" style="background:linear-gradient(90deg,var(--purple),#ff6eb4);border:none;border-radius:7px;color:#fff;padding:8px 16px;font-size:12px;text-decoration:none;">⬇ Descargar</a>
+  </div>`,480,440);
 }
 
 function openSettings(){
@@ -855,7 +907,7 @@ function openSettings(){
     <div class="settings-nav">
       <div class="settings-nav-item active" id="snav-personalizacion" onclick="showSettingsPanel('personalizacion',this)">🎨 Personalización</div>
       <div class="settings-nav-item" onclick="showSettingsPanel('escritorio',this)">🖥️ Escritorio</div>
-      <div class="settings-nav-item" onclick="showSettingsPanel('mascota',this)">🐱 Mascota Rei</div>
+      <div class="settings-nav-item" onclick="showSettingsPanel('mascota',this)">🐱 Mascota</div>
       <div class="settings-nav-item" onclick="showSettingsPanel('sistema',this)">💻 Sistema</div>
       <div class="settings-nav-item" onclick="showSettingsPanel('datos',this)">💾 Datos</div>
       <div class="settings-nav-item" onclick="showSettingsPanel('acerca',this)">ℹ️ Acerca de</div>
@@ -986,16 +1038,54 @@ function showSettingsPanel(name,el){
           <button onclick="setLayoutMode(false)" style="background:rgba(168,85,247,0.15);border:1px solid var(--border);border-radius:5px;color:#b8d8ff;padding:5px 12px;font-size:11px;cursor:pointer;">📐 Cuadrícula</button>
           <button onclick="setLayoutMode(true)" style="background:rgba(168,85,247,0.15);border:1px solid var(--border);border-radius:5px;color:#b8d8ff;padding:5px 12px;font-size:11px;cursor:pointer;">🖱️ Libre</button>
         </div>
-      </div>`,
-    mascota:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:14px;">🐱 Mascota Rei</div>
-      <div class="setting-row"><div><div class="setting-label">Mostrar Rei</div></div>
-        <label class="toggle"><input type="checkbox" onchange="document.getElementById('pet-wrap').style.display=this.checked?'block':'none'"><span class="toggle-slider"></span></label>
       </div>
-      <div class="setting-row"><div><div class="setting-label">Movimiento automático</div></div>
+      <div style="background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.18);border-radius:10px;padding:12px;margin-top:12px;">
+        <div style="font-size:10px;color:#a855f7;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:700;">Reloj del escritorio</div>
+        <div class="setting-row" style="padding:5px 0;">
+          <div><div class="setting-label">Mostrar reloj</div><div class="setting-desc">Reloj flotante en el escritorio</div></div>
+          <label class="toggle"><input type="checkbox" id="desk-clock-toggle" ${deskClock.visible?'checked':''} onchange="deskClock.visible=this.checked;saveDeskClock();applyDeskClock()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="setting-row" style="padding:5px 0;">
+          <div><div class="setting-label">Estilo</div></div>
+          <select onchange="deskClock.style=this.value;saveDeskClock();applyDeskClock()" style="background:rgba(255,255,255,0.07);border:1px solid rgba(168,85,247,0.3);border-radius:5px;color:#e2e8f0;padding:3px 8px;font-size:11px;outline:none;">
+            <option value="digital" ${deskClock.style==='digital'?'selected':''}>Digital</option>
+            <option value="minimal" ${deskClock.style==='minimal'?'selected':''}>Minimalista</option>
+            <option value="neon" ${deskClock.style==='neon'?'selected':''}>Neón</option>
+            <option value="retro" ${deskClock.style==='retro'?'selected':''}>Retro</option>
+            <option value="bubble" ${deskClock.style==='bubble'?'selected':''}>Bubble</option>
+          </select>
+        </div>
+        <div class="setting-row" style="padding:5px 0;">
+          <div><div class="setting-label">Tamaño</div></div>
+          <input type="range" min="12" max="60" value="${deskClock.size}" step="2" oninput="deskClock.size=parseInt(this.value);saveDeskClock();applyDeskClock()" style="width:100px;">
+        </div>
+        <div class="setting-row" style="padding:5px 0;">
+          <div><div class="setting-label">Posición</div></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${['top-left','top-center','top-right','center','bottom-left','bottom-right'].map(p=>`<button onclick="deskClock.pos='${p}';saveDeskClock();applyDeskClock()" style="padding:3px 8px;font-size:10px;border-radius:5px;border:1px solid rgba(168,85,247,0.3);background:${deskClock.pos===p?'rgba(168,85,247,0.3)':'transparent'};color:#c4b5fd;cursor:pointer;">${p.replace('-','<br>')}</button>`).join('')}
+          </div>
+        </div>
+      </div>`,
+    mascota:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:14px;">🐱 Mascota</div>
+      <div class="setting-row" style="padding:6px 0;">
+        <div><div class="setting-label">Mascota activa</div><div class="setting-desc">Elige tu acompañante de escritorio</div></div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="setPetCharacter('rei')" style="padding:6px 14px;font-size:11px;border-radius:7px;border:1px solid rgba(168,85,247,0.35);background:${activePet==='rei'?'rgba(168,85,247,0.3)':'rgba(255,255,255,0.05)'};color:#c4b5fd;cursor:pointer;">Rei</button>
+          <button onclick="setPetCharacter('necoarc')" style="padding:6px 14px;font-size:11px;border-radius:7px;border:1px solid rgba(255,110,180,0.35);background:${activePet==='necoarc'?'rgba(255,110,180,0.3)':'rgba(255,255,255,0.05)'};color:#fca5a5;cursor:pointer;">Neco Arc</button>
+        </div>
+      </div>
+      <div class="setting-row" style="padding:6px 0;">
+        <div><div class="setting-label">Mostrar mascota</div></div>
+        <label class="toggle"><input type="checkbox" ${document.getElementById('pet-wrap')?.style.display!=='none'?'checked':''} onchange="document.getElementById('pet-wrap').style.display=this.checked?'block':'none'"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row" style="padding:6px 0;">
+        <div><div class="setting-label">Movimiento automático</div></div>
         <label class="toggle"><input type="checkbox" onchange="setPetAuto(this.checked)"><span class="toggle-slider"></span></label>
       </div>
-      <div class="setting-row"><div><div class="setting-label">Tamaño de Rei</div></div>
-        <input type="range" min="40" max="200" value="80" step="5" oninput="document.getElementById('pet-img').style.width=this.value+'px'" style="width:100px;"></div>`,
+      <div class="setting-row" style="padding:6px 0;">
+        <div><div class="setting-label">Tamaño</div></div>
+        <input type="range" min="40" max="200" value="80" step="5" oninput="document.getElementById('pet-img').style.width=this.value+'px'" style="width:100px;">
+      </div>`,
     sistema:`<div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:16px;">💻 Sistema</div>
 
       <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:10px;padding:14px;margin-bottom:14px;">
@@ -1050,7 +1140,7 @@ function showSettingsPanel(name,el){
       <div style="font-family:'Orbitron',sans-serif;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 30px #a855f7,0 0 60px #ff6eb4;margin-bottom:6px;">AnimeOS</div>
       <div style="font-size:13px;color:#a855f7;letter-spacing:3px;margin-bottom:4px;">v1.0 — UwU Edition</div>
       <div style="font-size:11px;color:#475569;margin-bottom:20px;">Sistema Otaku</div>
-      <div style="font-size:13px;color:#94a3b8;line-height:2.6;">✨ Siempre en tu corazón ✨</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:2.6;">✨ Sistema con corazon de otaku ✨</div>
     </div>`
   };
   const pc=document.getElementById('settings-content');
@@ -1250,7 +1340,11 @@ function openMusic(){
     <!-- LEFT: player -->
     <div style="width:220px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:14px 12px;gap:10px;border-right:1px solid var(--border);">
       <div style="font-size:9px;color:#64748b;letter-spacing:2px;text-transform:uppercase;">Reproductor</div>
-      <div id="disc-art" style="width:110px;height:110px;border-radius:12px;background:linear-gradient(135deg,#a855f7,#ff6eb4);display:flex;align-items:center;justify-content:center;font-size:44px;animation:spin 4s linear infinite;animation-play-state:paused;overflow:hidden;flex-shrink:0;">🎵</div>
+      <div style="position:relative;width:120px;height:120px;flex-shrink:0;">
+      <img id="disc-ring" src="Disco.png" style="position:absolute;inset:0;width:120px;height:120px;border-radius:50%;animation:spin 3s linear infinite;animation-play-state:paused;object-fit:cover;" onerror="this.style.display='none'">
+      <div id="disc-art" style="position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;opacity:0;">🎵</div>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#0a0a20;border:2px solid rgba(168,85,247,0.6);z-index:2;pointer-events:none;box-shadow:0 0 6px rgba(168,85,247,0.4);"></div>
+    </div>
       <div id="track-name" style="font-family:'Orbitron',sans-serif;font-size:11px;color:#fff;text-align:center;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Sin pista</div>
       <div id="track-artist" style="font-size:10px;color:#64748b;text-align:center;">—</div>
       <div style="width:100%;display:flex;align-items:center;gap:5px;">
@@ -1352,7 +1446,9 @@ function playTrack(idx){
   p.src=t.url;p.play();
   const pb=document.getElementById('play-btn');if(pb)pb.textContent='⏸';
   const disc=document.getElementById('disc-art');
-  if(disc){disc.style.animationPlayState='running';disc.innerHTML=t.art?`<img src="${t.art}" style="width:100%;height:100%;object-fit:cover;">`:'🎵';}
+  const ring=document.getElementById('disc-ring');
+  if(disc){disc.innerHTML=t.art?`<img src="${t.art}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:'🎵';}
+  if(ring)ring.style.animationPlayState='running';
   const tn=document.getElementById('track-name');if(tn)tn.textContent=t.name;
   const ta=document.getElementById('track-artist');if(ta)ta.textContent=t.artist||'—';
   renderMusicList();
@@ -1367,8 +1463,8 @@ function togglePlay(){
   }
   const pb=document.getElementById('play-btn');
   const disc=document.getElementById('disc-art');
-  if(p.paused){p.play();if(pb)pb.textContent='⏸';if(disc)disc.style.animationPlayState='running';}
-  else{p.pause();if(pb)pb.textContent='▶';if(disc)disc.style.animationPlayState='paused';}
+  const dring=document.getElementById('disc-ring');if(p.paused){p.play();if(pb)pb.textContent='⏸';if(disc)disc.style.animationPlayState='running';if(dring)dring.style.animationPlayState='running';}
+  else{p.pause();if(pb)pb.textContent='▶';if(disc)disc.style.animationPlayState='paused';if(dring)dring.style.animationPlayState='paused';}
 }
 function seekRel(s){const p=document.getElementById('audio-player');if(p)p.currentTime=Math.max(0,p.currentTime+s);}
 function seekTo(v){const p=document.getElementById('audio-player');if(p)p.currentTime=v;}
@@ -1435,7 +1531,11 @@ function openTerminal(){
   const html=`<div id="term-output" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#4ade80;line-height:1.9;min-height:200px;"></div>
   <div style="display:flex;align-items:center;gap:8px;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
     <span style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#a855f7;">root@animeos:~$</span>
-    <input id="term-input" style="flex:1;background:transparent;border:none;outline:none;color:#4ade80;font-family:'Share Tech Mono',monospace;font-size:12px;" placeholder="escribe un comando..." onkeydown="if(event.key==='Enter')runCmd(this.value.trim())">
+    <input id="term-input" style="flex:1;background:transparent;border:none;outline:none;color:#4ade80;font-family:'Share Tech Mono',monospace;font-size:12px;" placeholder="escribe un comando..." onkeydown="
+      if(event.key==='Enter'){runCmd(this.value.trim());}
+      else if(event.key==='ArrowUp'){event.preventDefault();if(termHistory.length){termHistIdx=Math.min(termHistIdx+1,termHistory.length-1);this.value=termHistory[termHistIdx]||'';}}
+      else if(event.key==='ArrowDown'){event.preventDefault();termHistIdx=Math.max(termHistIdx-1,-1);this.value=termHistIdx>=0?termHistory[termHistIdx]:'';}
+    ">
   </div>`;
   const win=openWindow('Terminal','⌨️',html,560,400,'terminal');
   setTimeout(()=>{
@@ -1451,32 +1551,124 @@ function termLog(msg,color){
   const d=document.createElement('div');
   d.style.color=color||'#4ade80';d.textContent=msg;o.appendChild(d);o.scrollTop=o.scrollHeight;
 }
+let termHistory=[],termHistIdx=-1;
 function runCmd(cmd){
   const inp=document.getElementById('term-input');
   if(inp)inp.value='';
   if(!cmd)return;
+  termHistory.unshift(cmd);if(termHistory.length>50)termHistory.pop();termHistIdx=-1;
   termLog('root@animeos:~$ '+cmd,'#94a3b8');
   const allA=[...animes,...customAnimes];
-  const c=cmd.toLowerCase().trim();
-  if(c==='help'){
-    termLog('Comandos: help, ls, list, clear, animes, count, date, whoami','#38bdf8');
-  } else if(c==='ls'||c==='list'||c==='animes'){
-    allA.forEach(a=>termLog(`  ${a.emoji} ${a.name} (${a.rating.toFixed(1)})`)  );
-  } else if(c==='count'){
-    termLog(`Total: ${allA.length} animes (${animes.length} base + ${customAnimes.length} custom)`, '#fbbf24');
-  } else if(c==='clear'){
+  const c=cmd.trim();
+  const cl=c.toLowerCase();
+  if(cl==='help'){
+    termLog('─── COMANDOS DISPONIBLES ─────────────────','#60a0ff');
+    termLog('  ls / list / animes    Lista todos los animes','#4ade80');
+    termLog('  open [nombre]         Abre la ventana de un anime','#4ade80');
+    termLog('  info [nombre]         Muestra info detallada de un anime','#4ade80');
+    termLog('  count                 Total de animes en el sistema','#4ade80');
+    termLog('  search [texto]        Busca animes por nombre o género','#4ade80');
+    termLog('  top                   Lista animes por puntuación','#4ade80');
+    termLog('  genre [género]        Filtra animes por género','#4ade80');
+    termLog('  notes                 Lista tus notas guardadas','#4ade80');
+    termLog('  pinned                Lista apps ancladas en taskbar','#4ade80');
+    termLog('  music                 Info del reproductor de música','#4ade80');
+    termLog('  user                  Muestra info del usuario actual','#4ade80');
+    termLog('  sysinfo               Información del sistema','#4ade80');
+    termLog('  date                  Fecha y hora actual','#4ade80');
+    termLog('  whoami                Usuario actual','#4ade80');
+    termLog('  neofetch              Info del sistema estilo neofetch','#4ade80');
+    termLog('  echo [texto]          Muestra un mensaje','#4ade80');
+    termLog('  clear                 Limpia la terminal','#4ade80');
+    termLog('  exit                  Cierra la terminal','#4ade80');
+  } else if(cl==='ls'||cl==='list'||cl==='animes'){
+    termLog(`${allA.length} anime(s) en el sistema:`,'#60a0ff');
+    allA.forEach((a,i)=>termLog(`  ${String(i+1).padStart(2,'0')}. ${a.emoji} ${a.name} · ⭐${a.rating.toFixed(1)}`));
+  } else if(cl==='count'){
+    termLog(`Total: ${allA.length} (${animes.length} base + ${customAnimes.length} custom)`,'#fbbf24');
+  } else if(cl==='clear'){
     document.getElementById('term-output').innerHTML='';
-  } else if(c==='date'){
-    termLog(new Date().toLocaleString('es-MX'),'#a855f7');
-  } else if(c==='whoami'){
-    termLog('otaku@animeos — usuario del sistema','#ff6eb4');
-  } else if(c.startsWith('open ')){
+  } else if(cl==='date'){
+    const n=new Date();
+    termLog(n.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),'#a855f7');
+    termLog(n.toLocaleTimeString('es-MX'),'#a855f7');
+  } else if(cl==='whoami'){
+    termLog(localStorage.getItem('aos_username')||'AnimeOS'+' @ animeos','#ff6eb4');
+  } else if(cl==='user'){
+    const u=localStorage.getItem('aos_username')||'AnimeOS';
+    termLog('Usuario: '+u,'#ff6eb4');
+    termLog('Animes custom: '+customAnimes.length,'#ff6eb4');
+    termLog('Notas: '+notesData.length,'#ff6eb4');
+    termLog('Apps ancladas: '+pinnedApps.length,'#ff6eb4');
+  } else if(cl==='sysinfo'){
+    termLog('─── ANIME OS v1.0 UwU Edition ───','#a855f7');
+    termLog('  Kernel: AnimeOS v1.0','#4ade80');
+    termLog('  Animes base: '+animes.length,'#4ade80');
+    termLog('  Animes custom: '+customAnimes.length,'#4ade80');
+    termLog('  Música en biblioteca: '+musicLibrary.length,'#4ade80');
+    termLog('  Notas: '+notesData.length,'#4ade80');
+    termLog('  Resolución: '+window.innerWidth+'x'+window.innerHeight,'#4ade80');
+  } else if(cl==='neofetch'){
+    termLog('        /\\ ','#ff6eb4');
+    termLog('       /  \\ ','#ff6eb4');
+    termLog('      / /\\ \\      Anime OS v1.0 UwU Edition','#ff6eb4');
+    termLog('     / /  \\ \\     Usuario: '+(localStorage.getItem('aos_username')||'AnimeOS'),'#ff6eb4');
+    termLog('    / /    \\ \\    Animes: '+allA.length,'#a855f7');
+    termLog('   / /  /\\  \\ \\   Música: '+musicLibrary.length+' tracks','#a855f7');
+    termLog('  /_/  /  \\  \\_\\  Resolución: '+window.innerWidth+'x'+window.innerHeight,'#a855f7');
+    termLog('  \\   /    \\   / ','#38bdf8');
+    termLog('   \\_/      \\_/  ','#38bdf8');
+  } else if(cl==='top'){
+    const sorted=[...allA].sort((a,b)=>b.rating-a.rating);
+    termLog('─── TOP ANIMES ───','#fbbf24');
+    sorted.slice(0,10).forEach((a,i)=>termLog(`  ${i+1}. ${a.name} — ${a.rating.toFixed(1)}/10`,'#fbbf24'));
+  } else if(cl==='music'){
+    termLog('─── REPRODUCTOR ───','#38bdf8');
+    termLog('  Biblioteca: '+musicLibrary.length+'/100 tracks','#38bdf8');
+    if(currentTrackIdx>=0&&musicLibrary[currentTrackIdx]){
+      termLog('  Reproduciendo: '+musicLibrary[currentTrackIdx].name,'#38bdf8');
+    } else {
+      termLog('  Sin pista activa','#38bdf8');
+    }
+  } else if(cl==='notes'){
+    if(!notesData.length){termLog('Sin notas guardadas','#94a3b8');return;}
+    termLog('─── NOTAS ('+notesData.length+') ───','#4ade80');
+    notesData.forEach((n,i)=>termLog('  '+(i+1)+'. '+n.title,'#4ade80'));
+  } else if(cl==='pinned'){
+    if(!pinnedApps.length){termLog('Sin apps ancladas','#94a3b8');return;}
+    termLog('─── APPS ANCLADAS ───','#a855f7');
+    pinnedApps.forEach(p=>termLog('  📌 '+p.label,'#a855f7'));
+  } else if(cl.startsWith('open ')){
     const name=c.slice(5);
-    const a=allA.find(x=>x.name.toLowerCase().includes(name));
+    const a=allA.find(x=>x.name.toLowerCase().includes(name.toLowerCase()));
     if(a){openAnimeWin(a.id);termLog('Abriendo '+a.name+'...','#a855f7');}
     else termLog('Anime no encontrado: '+name,'#f87171');
+  } else if(cl.startsWith('info ')){
+    const name=c.slice(5);
+    const a=allA.find(x=>x.name.toLowerCase().includes(name.toLowerCase()));
+    if(!a){termLog('Anime no encontrado: '+name,'#f87171');return;}
+    termLog('─── '+a.name+' ───','#60a0ff');
+    termLog('  Rating: '+a.rating.toFixed(1)+'/10','#fbbf24');
+    termLog('  Géneros: '+(a.genre||[]).join(', '),'#4ade80');
+    termLog('  '+a.synopsis.substring(0,120)+'...','#94a3b8');
+  } else if(cl.startsWith('search ')){
+    const q=c.slice(7).toLowerCase();
+    const res=allA.filter(a=>a.name.toLowerCase().includes(q)||(a.genre||[]).some(g=>g.toLowerCase().includes(q)));
+    if(!res.length){termLog('Sin resultados para: '+q,'#f87171');return;}
+    termLog('─── RESULTADOS: '+res.length+' ───','#60a0ff');
+    res.forEach(a=>termLog('  '+a.emoji+' '+a.name+' ('+a.rating.toFixed(1)+')'));
+  } else if(cl.startsWith('genre ')){
+    const g=c.slice(6).toLowerCase();
+    const res=allA.filter(a=>(a.genre||[]).some(x=>x.toLowerCase().includes(g)));
+    if(!res.length){termLog('Sin animes con género: '+g,'#f87171');return;}
+    termLog('─── GÉNERO "'+g+'" ───','#60a0ff');
+    res.forEach(a=>termLog('  '+a.emoji+' '+a.name));
+  } else if(cl.startsWith('echo ')){
+    termLog(c.slice(5),'#e2e8f0');
+  } else if(cl==='exit'){
+    const w=document.querySelector('.win');if(w){const id=w.style.zIndex;removeTbBtn('terminal');w.remove();}
   } else {
-    termLog('Comando no reconocido: '+cmd+'. Escribe "help".','#f87171');
+    termLog('Comando no reconocido: "'+cmd+'" — escribe "help" para ver comandos.','#f87171');
   }
 }
 
@@ -1533,7 +1725,7 @@ document.addEventListener('mouseup',()=>{
   }
 });
 
-function openAnimeWin(id){const a=[...animes,...customAnimes].find(x=>x.id===id);if(a)openWindow(iconNames[a.id]||a.name,a.emoji,animeHTML(a),700,560);}
+function openAnimeWin(id){const a=[...animes,...customAnimes].find(x=>x.id===id);if(a)openWindow(iconNames[a.id]||a.name,a.emoji,animeHTML(a),700,560,'anime_'+id);}
 
 /* START MENU */
 function toggleStartMenu(){
@@ -1572,6 +1764,16 @@ function startRename(id){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=cur;inp.blur();}});
 }
 
+/* PET */
+let activePet=localStorage.getItem('aos_activepet')||'rei';
+function setPetCharacter(name){
+  activePet=name;localStorage.setItem('aos_activepet',name);
+  const img=document.getElementById('pet-img');
+  if(img)img.src=name==='necoarc'?'NecoArc.gif':'rei.gif';
+  showNotif('Mascota cambiada a '+(name==='necoarc'?'Neco Arc':'Rei'));
+  // re-open settings to refresh buttons
+  openSettings();setTimeout(()=>{const el=document.querySelector('.settings-nav-item:nth-child(3)');if(el)showSettingsPanel('mascota',el);},50);
+}
 /* PET REI */
 let petAuto=false,petInterval=null,petDrag=null;
 function togglePet(){
@@ -1677,6 +1879,53 @@ function loadUserProfile(){
   loadSavedAvatar();
 }
 
+/* DESK CLOCK WIDGET */
+let deskClock=JSON.parse(localStorage.getItem('aos_deskclock')||'{"visible":false,"style":"digital","size":28,"pos":"top-right"}');
+function saveDeskClock(){localStorage.setItem('aos_deskclock',JSON.stringify(deskClock));}
+function applyDeskClock(){
+  let el=document.getElementById('desk-clock-widget');
+  if(!deskClock.visible){if(el)el.style.display='none';return;}
+  if(!el){
+    el=document.createElement('div');el.id='desk-clock-widget';
+    el.style.cssText='position:absolute;z-index:1500;cursor:move;user-select:none;pointer-events:all;';
+    document.getElementById('desktop')?.appendChild(el);
+    // drag support
+    let dcd=null;
+    el.addEventListener('mousedown',e=>{e.stopPropagation();const r=el.getBoundingClientRect();dcd={ox:e.clientX-r.left,oy:e.clientY-r.top};});
+    document.addEventListener('mousemove',e=>{if(dcd){el.style.left=(e.clientX-dcd.ox)+'px';el.style.top=(e.clientY-dcd.oy)+'px';el.style.right='';el.style.bottom='';}});
+    document.addEventListener('mouseup',()=>{dcd=null;});
+  }
+  el.style.display='block';
+  // position
+  const pos=deskClock.pos||'top-right';
+  el.style.left='';el.style.right='';el.style.top='';el.style.bottom='';
+  if(pos==='top-left'){el.style.top='16px';el.style.left='16px';}
+  else if(pos==='top-center'){el.style.top='16px';el.style.left='50%';el.style.transform='translateX(-50%)';}
+  else if(pos==='top-right'){el.style.top='16px';el.style.right='16px';}
+  else if(pos==='center'){el.style.top='50%';el.style.left='50%';el.style.transform='translate(-50%,-50%)';}
+  else if(pos==='bottom-left'){el.style.bottom='64px';el.style.left='16px';}
+  else if(pos==='bottom-right'){el.style.bottom='64px';el.style.right='16px';}
+  // style
+  const s=deskClock.style||'digital';const sz=deskClock.size||28;
+  const styles={
+    digital:`background:rgba(0,10,30,0.75);border:1px solid rgba(100,180,255,0.35);border-radius:10px;padding:10px 18px;font-family:'Share Tech Mono',monospace;font-size:${sz}px;color:#38bdf8;text-shadow:0 0 10px #38bdf8;backdrop-filter:blur(10px);`,
+    minimal:`background:transparent;padding:6px 12px;font-family:'Orbitron',sans-serif;font-size:${sz}px;color:rgba(255,255,255,0.85);font-weight:700;text-shadow:1px 1px 4px rgba(0,0,0,0.8);`,
+    neon:`background:rgba(0,0,0,0.5);border:1px solid #ff6eb4;border-radius:8px;padding:8px 16px;font-family:'Orbitron',sans-serif;font-size:${sz}px;color:#ff6eb4;text-shadow:0 0 15px #ff6eb4,0 0 30px #a855f7;backdrop-filter:blur(8px);`,
+    retro:`background:rgba(20,5,0,0.85);border:2px solid #fb923c;border-radius:4px;padding:8px 16px;font-family:'Share Tech Mono',monospace;font-size:${sz}px;color:#fb923c;text-shadow:0 0 8px #fb923c;`,
+    bubble:`background:rgba(168,85,247,0.2);border:1px solid rgba(168,85,247,0.4);border-radius:999px;padding:10px 22px;font-family:'Noto Sans JP',sans-serif;font-size:${sz}px;color:#e2e8f0;backdrop-filter:blur(12px);`
+  };
+  el.style.cssText+=(styles[s]||styles.digital);
+  el.style.position='absolute';el.style.zIndex='1500';el.style.cursor='move';el.style.userSelect='none';
+}
+function updateDeskClock(){
+  const el=document.getElementById('desk-clock-widget');
+  if(!el||el.style.display==='none')return;
+  const n=new Date();
+  const t=n.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const d=n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
+  el.innerHTML=t+'<div style="font-size:'+Math.max(10,Math.round((deskClock.size||28)*0.45))+'px;opacity:0.65;text-align:center;">'+d+'</div>';
+}
+
 /* CLOCK */
 function clock(){
   const el=document.getElementById('taskbar-clock');
@@ -1687,7 +1936,7 @@ function clock(){
   const date=n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
   el.innerHTML='<div style="text-align:right;line-height:1.3;"><div style="font-size:13px;">'+time+'</div><div style="font-size:10px;color:#7ab0d0;">'+date+'</div></div>';
 }
-setInterval(clock,1000);clock();
+setInterval(()=>{clock();updateDeskClock();},1000);clock();updateDeskClock();
 
 /* BOOT */
 const bootLog=['Iniciando kernel Anime OS v1.0...','Cargando módulo de memoria visual...','Montando sistema de archivos ANFS...','Detectando pantalla: resolución óptima...','Cargando base de datos de animes (14 títulos)...','Inicializando motor gráfico...','Conectando con servidores de streaming...','Cargando fondos de escritorio...','Iniciando gestor de ventanas...','Cargando aplicaciones del sistema...','Activando Modulos Onichans UwU...','Sistema listo. Bienvenido a Anime OS.'];
@@ -1704,108 +1953,142 @@ function bootStep(){
     setTimeout(()=>{
       const bs=document.getElementById('boot');
       bs.style.transition='opacity 0.8s';bs.style.opacity='0';
-      setTimeout(()=>{bs.style.display='none';const os=document.getElementById('os');os.style.display='flex';renderIcons();loadUserProfile();applyPSettings();renderPinned();},800);
+      setTimeout(()=>{bs.style.display='none';const os=document.getElementById('os');os.style.display='flex';renderIcons();loadUserProfile();applyPSettings();renderPinned();applyDeskClock();const _pi=document.getElementById('pet-img');if(_pi&&activePet==='necoarc')_pi.src='NecoArc.gif';},800);
     },400);
   }
 }
 setTimeout(bootStep,600);
 
 /* ================================================================
-   ANIME TEST — 50 animes, 4 dificultades
-   Format: [id, name, hint_easy, hint_medium, hint_hard, hint_otaku]
+   ANIME TEST — 100 animes, 3 modos
+   Format: [id, name, hint_facil, hint_medio, hint_dificil]
 ================================================================ */
 const quizDB=[
-/* 25 POPULARES */
-['dragonball','Dragon Ball Z','Goku es un Saiyan que protege la Tierra de villanos cósmicos','Cell absorbe androides para alcanzar su forma perfecta','Toei Animation, 1989-1996. El torneo Cell Games tiene 10 episodios','El número de poder de Freezer en forma final es 120.000.000'],
-['naruto','Naruto','Un ninja con un zorro de 9 colas sellado dentro quiere ser Hokage','Naruto aprende el Rasengan con Jiraiya en apenas 3 días','Masashi Kishimoto. El examen chunin termina con la invasión de la aldea de la arena','Naruto tiene el apellido Uzumaki por ser descendiente del clan sellador'],
-['onepiece','One Piece','Un chico de goma que quiere ser el Rey de los Piratas','El arco de Marineford es el más emotivo por la muerte de Ace','Eiichiro Oda, 1999. Tiene más de 1000 episodios y capítulos','El Gol D. Roger usó el Gomu Gomu... según teorías del fandom'],
-['bleach','Bleach','Un adolescente de pelo naranja que ve fantasmas se convierte en Shinigami','Ichigo aprende Bankai en tres días gracias a Kisuke Urahara','Tite Kubo. El arco Arrancar introduce los Espada numerados del 0 al 9','El Zanpakuto de Ichigo tiene dos espíritus: Zangetsu y el Hollow interno'],
-['aot','Attack on Titan','Humanidad encerrada en muros para sobrevivir a gigantes comehumanos','La verdad sobre los titanes cambia todo en la tercera temporada','Hajime Isayama. El ODM Gear se llama Omni-Directional Mobility','Los nombres de los 9 Titanes Cambistas incluyen Titán Fundacional y Titán Martillo'],
-['fmab','Fullmetal Alchemist Brotherhood','Dos hermanos alquimistas buscan la Piedra Filosofal para recuperar sus cuerpos','El Homúnculo Envidia puede transformarse en cualquier persona','Bones, 2009. Adaptación fiel al manga de Hiromu Arakawa','El Homúnculo Pride es el hijo adoptivo del Fuhrer Bradley disfrazado de niño inocente'],
-['deathnote','Death Note','Un estudiante brillante encuentra un cuaderno que mata al escribir nombres','Light Yagami usa el nombre "Kira" y reta al detective L en un duelo mental','Tsugumi Ohba y Takeshi Obata. El manga comenzó en 2003. L muere en el capítulo 58','Las reglas del Death Note dicen que el muerto no puede resucitar aunque se borre el nombre'],
-['evangelion','Neon Genesis Evangelion','Un niño tímido pilota un robot gigante contra seres llamados Ángeles','Rei Ayanami es un clon de la madre de Shinji, Yui Ikari','Anno Hideaki, Gainax 1995. El episodio 26 fue rehecho en "The End of Evangelion"','El AT-Field es una manifestación del "ego-boundary" del alma según el guion original'],
-['hxh','Hunter x Hunter','Un niño busca a su padre hunter en un mundo de licencias especiales','El sistema Nen divide el ki en 6 categorías, siendo Especial la más rara','Yoshihiro Togashi. El arco Quimera Ants dura 61 capítulos de manga','Meruem y Komugi juegan Gungi, un juego de mesa inventado exclusivamente para la serie'],
-['demonslayer','Demon Slayer','Un joven entrena para convertir a su hermana de vuelta en humana','Las técnicas se llaman Alientos y derivan del Aliento del Sol original','Koyoharu Gotoge. Ufotable animó la serie con un nivel técnico sin precedentes','El Aliento de la Luna es el único que no deriva del Sol; Kokushibo lo creó independientemente'],
-['jjk','Jujutsu Kaisen','Un estudiante se traga un dedo maldito y queda poseído por el rey de las maldiciones','Gojo Satoru usa el Infinito para anular cualquier ataque antes de tocarlo','Gege Akutami. MAPPA animó la primera temporada. Sakuna tiene 20 dedos en total','El Dominio de Gojo sobrecarga la mente del oponente con información infinita'],
-['mha','My Hero Academia','En un mundo donde el 80% tiene superpoderes, un chico sin poderes hereda la habilidad del héroe más grande','All Might le pasa su Quirk al ver la valentía de Deku sin poderes','Kohei Horikoshi. Bones, 2016. El One for All acumula poder de cada portador anterior','Tomura Shigaraki es el nieto de la maestra de All Might, Nana Shimura'],
-['sailormoon','Sailor Moon','Una chica torpe se convierte en guerrera mágica para proteger la Tierra','Sailor Moon es la reencarnación de la Princesa Serenity de la Luna','Naoko Takeuchi. Toei, 1992. Usagi Tsukino es la protagonista','Los Sailor Starlights son chicos en el mundo real pero chicas en su forma Sailor'],
-['spiritedaway','El Viaje de Chihiro','Una niña queda atrapada en el mundo de los espíritus japoneses','Yubaba controla el nombre de sus empleados; Chihiro se convierte en Sen','Hayao Miyazaki, Studio Ghibli 2001. Ganó el Oscar a Mejor Película Animada','El No-Face no tenía identidad; absorbía la personalidad del entorno que lo rodeaba'],
-['yourname','Kimi no Na wa','Dos adolescentes de ciudades distintas intercambian cuerpos misteriosamente','Mitsuha es del pueblo Itomori y Taki es de Tokio; no saben el nombre del otro al inicio','Makoto Shinkai, 2016. La película más taquillera del anime hasta ese momento','El hilo de kuchikamizake actúa como catalizador físico del intercambio temporal'],
-['cowboybebop','Cowboy Bebop','Cazarrecompensas en el espacio que viajan en la nave Bebop','Spike Spiegel practica Jeet Kune Do, el arte marcial de Bruce Lee','Shinichiro Watanabe, 1998. La banda sonora de Yoko Kanno mezcla jazz, blues y rock','El episodio "Toys in the Attic" es un homenaje directo a la película Alien de 1979'],
-['steinsgate','Steins Gate','Un científico autodeclarado construye un microondas que envía mensajes al pasado','El "Reading Steiner" de Okabe le permite recordar las líneas temporales alteradas','5pb y Nitroplus. Basado en el videojuego de 2009. La "divergence" mide diferencias entre mundos','El atractor d=1.048596 es el único punto donde Kurisu vive y SERN no domina el mundo'],
-['codegeass','Code Geass','Un príncipe exiliado usa poderes mentales para liderar una revolución','Lelouch usa el alias Zero y funda la Orden de los Caballeros Negros','Sunrise 2006. Lelouch tiene el Geass en el ojo izquierdo. Dos temporadas más películas','El Geass de C.C. original era hacer que cualquiera la amara, lo que la llevó a la inmortalidad'],
-['rezero','Re:Zero','Un joven en otro mundo descubre que puede revivir al morir','Betelgeuse Romanée-Conti es el obispo del pecado de la Pereza y tiene 77 dedos','Tappei Nagatsuki. Cada muerte de Subaru activa el poder "Retorno por Muerte"','El origen del poder de Subaru está vinculado a la Bruja del Envidia, Satella herself'],
-['madoka','Mahou Shoujo Madoka Magica','Una chica recibe una propuesta de un adorable ser para convertirse en mágica','El verdadero antagonista lleva la cuenta de entropía del universo a nivel cósmico','Akiyuki Shinbo / Gen Urobuchi. Shaft 2011. Kyubey no tiene emociones ni moral','Las Gem Souls de las mahou shoujo contienen sus almas fuera de sus cuerpos corporales'],
-['lain','Serial Experiments Lain','Una niña introvertida recibe correos de una compañera muerta y entra en La Wired','Lain descubre que existe en múltiples capas de realidad simultáneamente','Yoshitoshi ABe diseño. Ryutaro Nakamura dirección. Triangle Staff, 1998','El concepto de La Wired predice en años la cultura de internet y redes sociales reales'],
-['vinlandSaga','Vinland Saga','Un joven vikingo busca vengar la muerte de su padre en la Europa medieval','Askeladd revela ser descendiente de la realeza bretona en el arco de Mercia','Makoto Yukimura. WIT Studio animó la primera temporada. Basada en sagas nórdicas reales','Thorfinn pierde su espada y debe entrenarse sin ella durante años en el arco de la granja'],
-['frieren','Frieren: Beyond Journey End','Una elfa que sobrevivió a la derrota del Demon King tarda 80 años en entender a sus amigos','Frieren llora al releer hechizos que Himmel le enseñó porque finalmente entiende el afecto','Kanehito Yamada. Madhouse 2023. Explora la percepción del tiempo inmortal vs mortal','El nombre Frieren en alemán significa "congelar/helarse"; representa su estado emocional inicial'],
-['banana','Banana Fish','Un joven líder de banda en Nueva York investiga la sustancia Banana Fish','Ash Lynx a los 17 años domina toda la delincuencia organizada de Manhattan','Akimi Yoshida. MAPPA 2018. Original de los 80s actualizado a la era moderna','El nombre Banana Fish viene de un cuento de J.D. Salinger: "Un día perfecto para el pez plátano"'],
-['ippo','Hajime no Ippo','Un estudiante tímido que era acosado descubre el boxeo y decide convertirse en campeón','Ippo aprende la Dempsey Roll, su técnica especial, observando a un oso en el zoológico','George Morikawa. Madhouse. Comenzó en 1989 en Weekly Shonen Champion, más de 1400 capítulos','La técnica Dempsey Roll fue usada realmente por el boxeador real Jack Dempsey en los años 20'],
-
-/* 25 MENOS POPULARES / CLÁSICOS CON ESENCIA */
-['sailor2','Sailor Moon Stars','Las Sailor Scouts enfrentan a Sailor Galaxia, la guerrera más poderosa de la galaxia','Las Three Lights son chicos en el mundo real pero chicas en su forma Sailor Warriors','Toei, 1996. La 5ta temporada de Sailor Moon. Controversialmente no traducida en algunos países','Los Sailor Starlights usan su Star Seed para ocultarse; su princesa Kakyuu busca protección'],
-['highscoregirl2','High Score Girl II','Un chico y una chica que no se expresan verbalmente se conectan a través de videojuegos de los 90','Haruo espera a Akira frente al arcade durante una tormenta porque sabe que ella irá ahí','J.C. Staff. La segunda temporada introduce a Koharu Hidaka como rival sentimental directa','Akira se comunica casi exclusivamente con expresiones faciales y acciones; casi no habla'],
-['haruhi','La Melancolía de Haruhi Suzumiya','Una chica que no sabe que tiene poderes cósmicos funda un club escolar de lo sobrenatural','Kyon es el único que puede interactuar con Haruhi sin que ella distorsione la realidad','Kyoto Animation 2006. Los episodios se emitieron fuera de orden cronológico deliberadamente','Haruhi sin saberlo creó el Data Overmind, viajeros del tiempo y espers simultáneamente'],
-['clannad','Clannad After Story','Un estudiante problemático y una chica enferma forman una familia que enfrenta la pérdida más dura','El arco de After Story trata sobre la paternidad y la pérdida; es de los más devastadores','Kyoto Animation 2007-2008. El "Illusionary World" es paralelo a la realidad principal','El título "Clannad" significa familia en irlandés gaélico'],
-['anohana','Ano Hana','Un grupo de amigos vuelve a reunirse para ayudar al fantasma de su amiga de infancia','Menma insiste en que su deseo no tiene que ver con irse al cielo, lo que confunde a todos','Masayuki Ando 2011. Título completo es "Ano Hi Mita Hana no Namae wo Bokutachi wa Mada Shiranai"','El nombre completo de Menma es Meiko Honma; "Menma" es un apodo que pusieron sus amigos de niños'],
-['toradora','Toradora','La chica más temida de la escuela y el chico más intimidante resultan ser los más inofensivos','Ryuji limpia y cocina; Taiga no puede vivir sola. Se ayudan mutuamente para conquistar a sus crushes','J.C.Staff 2008. Basado en la novela de Yuyuko Takemiya. Toradora = Tiger + Dragon','El nombre combina "Tora" (tigre, Taiga) y "Dora" (abreviatura de dragón, Ryuji)'],
-['shigatsu','Your Lie in April','Un pianista que dejó de escuchar su propia música conoce a una violinista que cambia su vida','Kousei no puede escuchar las notas que toca después de la muerte traumática de su madre','Naoshi Arakawa. A-1 Pictures 2014. El título japonés es "Shigatsu wa Kimi no Uso"','Kaori le mintió a Kousei sobre que le gustaba Watari para acercarse a él; siempre le gustó él'],
-['mushishi','Mushishi','Un hombre de pelo blanco viaja por el Japón rural investigando seres primordiales invisibles','Los Mushi son seres entre la vida y la no-vida, sin consciencia ni maldad alguna','Yuki Urushibara. Cada episodio es autoconclusivo. Ginko tiene el ojo tapado para contener un Mushi','Ginko no puede quedarse en un lugar mucho tiempo porque los Mushi se acumulan cerca de él'],
-['samurai_champloo','Samurai Champloo','Dos samurais con estilos opuestos viajan con una chica buscando al samurai que huele a girasoles','Jin usa kenjutsu clásico; Mugen usa capoeira y breakdance en su estilo único','Shinichiro Watanabe, Manglobe 2004. La banda sonora mezcla hip-hop con época Edo del siglo XVII','El samurai que huele a girasoles que busca Fuu es en realidad su propio padre'],
-['erased','Erased','Un hombre viaja al pasado en su mente para evitar asesinatos que ocurrirán en el futuro','La serie se llama "Boku dake ga Inai Machi" (La ciudad donde solo yo no existo)','Kei Sanbe. El Revival funciona justo antes de un accidente, no en momentos aleatorios','El color azul en el opening simboliza la inocencia de la infancia que Satoru trata de proteger'],
-['parasyte','Parasyte','Un estudiante evita que un parásito tome su cerebro y este termina fusionado con su mano','Migi (Derecha en japonés) es el nombre del parásito que vive en la mano de Shinichi Izumi','Hitoshi Iwaaki. Madhouse animó la serie. Shinichi cambia de personalidad a lo largo de la historia','Los parásitos toman el cerebro del host en los primeros segundos; Migi falló por el auricular'],
-['paprika','Paprika','Una terapia experimental que comparte sueños es robada y las pesadillas invaden la realidad','El "Parade" de pesadillas combina objetos cotidianos en un desfile surrealista que invade todo','Satoshi Kon, Madhouse 2006. Christopher Nolan confirmó que Inception se inspiró en Paprika','La terapeuta Paprika es el alter ego que Atsuko no puede ser en la realidad: libre y sin restricciones'],
-['planetes','Planetes','Recolectores de basura espacial en el año 2075 trabajan en un oficio ignorado pero vital','Hachimaki quiere ir a Júpiter y sacrifica sus relaciones para lograrlo','Makoto Yukimura. Sunrise 2003. La representación de la física espacial es una de las más precisas','La basura espacial del anime es un problema real que la ESA ya monitoreaba cuando salió el anime'],
-['nana','Nana','Dos chicas con el mismo nombre comparten apartamento en Tokio y viven vidas muy distintas','Una Nana toca el bajo en una banda punk; la otra busca a su novio y sueña con casarse','Ai Yazawa. Madhouse 2006. La serie quedó inconclusa por enfermedad de la autora en 2009','El grupo de punk de Nana Osaki se llama BLAST; el de su exnovio Ren se llama Trapnest'],
-['ping_pong','Ping Pong The Animation','Dos amigos con estilos completamente distintos se reencuentran en el mundo competitivo del ping pong','El Héroe que Peko espera no es otro sino él mismo; el héroe solo existe en quienes creen','Taiyou Matsumoto. Tatsunoko 2014. La animación intencionalmente cruda es de Masaaki Yuasa','Smile limita sus propias habilidades conscientemente porque no encuentra significado en ganar'],
-['kids_slope','Kids on the Slope','En los años 60, un estudiante clásico de piano descubre el jazz a través del baterista del barrio','La improvisación del jazz se vuelve la metáfora central de las relaciones entre los personajes','Yuki Tanaka. MAPPA, Shinichiro Watanabe 2012. La música fue supervisada por Yoko Kanno','La escena del concierto en la iglesia es considerada una de las mejores del anime musical'],
-['made_in_abyss','Made in Abyss','Dos niños descienden a una fosa de miles de metros llena de reliquias peligrosas','La maldición del Abismo causa efectos físicos terribles al ascender; abajo es más seguro','Akihito Tsukushi. Kinema Citrus 2017. Cada capa tiene una maldición ascendente más severa','Reg es en realidad un Hollow diseñado para proteger a Lyza, la madre de Riko'],
-['houseki','Houseki no Kuni','Seres de gemas deben luchar contra seres lunares que quieren convertirlos en decoraciones','Phosphophyllite empieza como la gema más débil pero busca ayudar y termina transformándose','Haruko Ichikawa. Orange CG 2017. El CGI es revolucionario; cada movimiento refleja la rigidez de gemas','Las gemas son almas de humanos fusionadas con minerales en un experimento budista fallido'],
-['tatami','Tatami Galaxy','Un estudiante universitario revive repetidamente su primer año buscando la vida color de rosa','En cada loop elige un club diferente pero siempre termina igual porque el problema es él mismo','Tomihiko Morimi. Madhouse, Masaaki Yuasa 2010. El narrador habla a velocidad casi incomprensible','Solo en el episodio 11 el estudiante acepta su vida ordinaria y todos los loops colapsan en uno'],
-['now_and_then','Now and Then, Here and There','Un niño japonés optimista es transportado a un futuro post-apocalíptico de extrema brutalidad','Shu mantiene su optimismo ante todo; la serie fue criticada por ser más dura que cualquier shonen','Akitaro Daichi. AIC 1999. La serie tiene contenido extremadamente oscuro para ser un anime de acción','El villano Hamdo es clínicamente insano con episodios de pánico; su psicología fue consultada'],
-['haibane','Haibane Renmei','Seres con alas pequeñas y halos imperfectos viven en una ciudad cerrada que no pueden abandonar','Las manchas de pecado en las alas de los Haibane reflejan su angustia interior no resuelta','Yoshitoshi ABe. Radix 2002. La historia es una alegoría del purgatorio o la reconciliación espiritual','La Vuelta del Día del Vuelo es el momento en que un Haibane acepta su culpa y puede partir'],
-['spice_wolf','Spice and Wolf','Un mercader medieval viaja con una diosa lobo pagana que lleva siglos dormida en los trigos','Lawrence y Holo negocian juntos; ella tiene siglos de experiencia económica y él conocimientos prácticos','Isuna Hasekura. Brain\'s Base 2008. La economía medieval fue consultada con historiadores reales','El conflicto entre Holo y la Iglesia refleja la tensión histórica real entre paganismo y monoteísmo'],
-['natsume','Natsume Book of Friends','Un joven que ve yokai hereda el libro de su abuela con los nombres de espíritus que la sirvieron','Devolver los nombres a los yokai es el arco central; cada devolución es un episodio autoconclusivo','Yuki Midorikawa. Brain\'s Base / Shuka 2008. Tiene 6 temporadas y el manga sigue publicándose','El Nyanko-sensei es el yokai Madara, uno de los más poderosos, que sirve a Natsume por el libro'],
-['bocchi','Bocchi the Rock','Una chica con ansiedad social extrema que toca guitarra sola se une a una banda y debe actuar en vivo','Bocchi tiene su propio canal de YouTube como Guitar Hero pero nadie sabe quién es ella','Cloverworks 2022. Basado en el manga de Aki Hamaji. Los conciertos son en Shimokitazawa','El nombre Bocchi viene de "hitoribocchi" que significa estar completamente solo en japonés'],
+['dbz','Dragon Ball Z','Goku es un guerrero Saiyan que protege la Tierra de villanos','Cell absorbe androides para alcanzar su forma perfecta y dominar al mundo','Toei Animation 1989-1996. El torneo Cell Games dura exactamente 9 días in-universe'],
+['naruto','Naruto','Un ninja con un zorro de 9 colas sellado dentro quiere ser Hokage','Naruto aprende el Rasengan con Jiraiya en apenas 3 días de entrenamiento intenso','El apellido Uzumaki fue elegido porque Naruto proviene del clan sellador de Whirlpool'],
+['onepiece','One Piece','Un chico de goma quiere convertirse en el Rey de los Piratas','El arco de Marineford es considerado el más emotivo por la muerte de Portgas D. Ace','La fruta Gomu Gomu que comió Luffy es en realidad la Hito Hito no Mi Modelo Nika'],
+['bleach','Bleach','Un adolescente de pelo naranja que ve fantasmas se convierte en Shinigami','Ichigo aprende a lograr el Bankai en tres días usando un método experimental','El Zanpakuto de Ichigo tiene dos espíritus: el verdadero Zangetsu y el Hollow interno'],
+['aot','Attack on Titan','Humanidad encerrada en muros para sobrevivir a gigantes comehumanos','La verdad detrás de los titanes y los muros cambia todo en la tercera temporada','Los Titanes Cambistas son exactamente 9 y pueden ser heredados por nuevos portadores'],
+['fmab','Fullmetal Alchemist Brotherhood','Dos hermanos alquimistas buscan la Piedra Filosofal para recuperar sus cuerpos perdidos','El Homúnculo Envidia puede transformarse perfectamente en cualquier persona que haya visto','El Homúnculo Pride resultó ser el hijo adoptivo del Führer King Bradley todo el tiempo'],
+['deathnote','Death Note','Un estudiante brillante encuentra un cuaderno sobrenatural que mata al escribir nombres','Light Yagami adopta el nombre "Kira" y entra en un duelo de inteligencia contra el detective L','Las reglas del Death Note establecen que el muerto no puede resucitar aunque se borre el nombre'],
+['evangelion','Neon Genesis Evangelion','Un niño tímido pilota un robot gigante para combatir a seres misteriosos llamados Ángeles','Rei Ayanami resulta ser un clon creado de la madre de Shinji, Yui Ikari, fusionada con Lilith','El AT-Field es según el guion original una manifestación del "ego-boundary" del alma humana'],
+['hxh','Hunter x Hunter','Un niño busca a su padre que resultó ser un legendario cazador de criaturas raras','El sistema Nen divide la energía vital en 6 tipos siendo Especialización el más extraño','Meruem y Komugi juegan Gungi, un juego de tablero inventado exclusivamente para la serie'],
+['demonslayer','Demon Slayer','Un joven entrena para convertir a su hermana de regreso en humana tras ser atacados por un demonio','Las técnicas de combate de los cazadores se llaman Alientos y derivan del Aliento del Sol','El Aliento de la Luna de Kokushibo es el único Aliento que no deriva directamente del Sol'],
+['jjk','Jujutsu Kaisen','Un estudiante come un dedo maldito y queda co-habitando con el rey de las maldiciones','Gojo Satoru usa el Infinito para hacer que cualquier ataque se desacelere hasta detenerse','El Dominio Expandido de Gojo causa certeza de golpe obligando al oponente a procesar información infinita'],
+['mha','My Hero Academia','En un mundo donde el 80% de las personas tiene poderes, un chico sin poderes hereda la habilidad más grande','All Might transmite su Quirk llamado One for All a Deku al ver su valentía sin tener poderes propios','El Quirk One for All acumula poder de cada portador anterior, siendo Deku el noveno heredero'],
+['sailormoon','Sailor Moon','Una chica torpe y llorona se convierte en guerrera mágica elegida para proteger la Tierra','Sailor Moon es en realidad la reencarnación de la Princesa Serenity del reino lunar Silver Millennium','Los Sailor Starlights adoptan identidades masculinas en la Tierra pero son femeninos en su forma guerrera'],
+['spiritedaway','El Viaje de Chihiro','Una niña queda atrapada en el mundo de los espíritus japoneses cuando sus padres son convertidos en cerdos','Yubaba controla a sus empleados tomando su nombre; Chihiro pasa a llamarse Sen durante toda su estadía','El No-Face absorbe la personalidad y comportamiento del entorno que lo rodea porque no tiene identidad propia'],
+['yourname','Kimi no Na wa','Dos adolescentes de ciudades distintas intercambian cuerpos misteriosamente mientras duermen','Mitsuha Miyamizu vive en el pueblo Itomori y Taki en Tokio; al inicio no saben ni el nombre del otro','El hilo de kuchikamizake que hace Mitsuha actúa como catalizador físico del intercambio temporal entre ellos'],
+['cowboybebop','Cowboy Bebop','Cazarrecompensas melancólicos viajan por el sistema solar en la nave espacial Bebop','El protagonista Spike Spiegel practica Jeet Kune Do, el arte marcial desarrollado por Bruce Lee','El episodio "Toys in the Attic" es un homenaje deliberado y directo a la película Alien de Ridley Scott'],
+['steinsgate','Steins Gate','Un científico excéntrico construye accidentalmente un microondas modificado que envía mensajes al pasado','El "Reading Steiner" de Okabe Rintarou le permite retener los recuerdos cuando la línea temporal cambia','La divergencia d=1.048596 es el único punto del espacio-tiempo donde Kurisu vive y SERN no domina al mundo'],
+['codegeass','Code Geass','Un príncipe exiliado obtiene poderes mentales y los usa para liderar una rebelión armada','Lelouch adopta el alias Zero y funda la Orden de los Caballeros Negros como fuerza de resistencia','El Geass original de C.C. era el poder de hacer que cualquier persona la amara incondicionalmente'],
+['rezero','Re:Zero','Un joven es transportado a otro mundo y descubre que puede revivir después de cada muerte','Betelgeuse Romanée-Conti es el obispo del pecado Pereza y puede extender 77 dedos invisibles','El origen del poder de Subaru "Volver por Muerte" está directamente vinculado a la Bruja del Envidia Satella'],
+['madoka','Puella Magi Madoka Magica','Una chica común recibe la propuesta de una criatura adorable para convertirse en mágica a cambio de un deseo','El verdadero objetivo de Kyubey es combatir la entropía del universo usando las emociones de las mahou shoujo','Las Gem Souls de las mahou shoujo en realidad contienen sus almas extraídas; sus cuerpos son solo recipientes'],
+['lain','Serial Experiments Lain','Una niña introvertida recibe emails de una compañera de clase que supuestamente murió hace días','Lain Iwakura descubre que existe simultáneamente como ser físico y como entidad dentro de La Wired','El concepto de La Wired como red global consciencia predijo la cultura de redes sociales e internet real'],
+['vinlandsaga','Vinland Saga','Un joven vikingo busca vengar la muerte de su padre que fue asesinado por un mercenario legendario','Askeladd revela en el arco de Mercia ser descendiente directo de la realeza bretona de Artorius','Thorfinn pierde su espada característica y debe pasar años en un arco de granja reaprendiendo sus valores'],
+['frieren','Frieren','Una elfa maga que vivió siglos solo comprende el valor de sus amigos décadas después de que mueren','Frieren llora al releer hechizos que Himmel le enseñó porque por fin comprende el afecto que él tenía','El nombre Frieren en alemán antiguo significa literalmente congelar o helarse, reflejando su estado emocional inicial'],
+['bananfish','Banana Fish','Un joven líder de pandilla en el Nueva York de los 80 investiga una droga llamada Banana Fish','Ash Lynx a sus 17 años tiene el control total de la delincuencia organizada en la isla de Manhattan','El nombre Banana Fish proviene directamente del cuento de J.D. Salinger "Un día perfecto para el pez plátano"'],
+['ippo','Hajime no Ippo','Un estudiante tímido y constantemente acosado descubre el boxeo por accidente y se transforma','Ippo aprende su técnica especial la Dempsey Roll después de observar el movimiento de un oso en el zoológico','La técnica Dempsey Roll que inventa Ippo fue usada históricamente por el boxeador real Jack Dempsey en los 1920s'],
+['sailorstars','Sailor Stars','Las Sailor Scouts enfrentan a Sailor Galaxia, una guerrera que destruye planetas enteros en busca de Star Seeds','Las Three Lights son una banda idol masculina en la Tierra que se transforma en las Sailor Starlights femeninas','Esta quinta temporada no fue adaptada al doblaje original en inglés por su contenido controversial de transformación de género'],
+['highscoregirl','High Score Girl II','Un chico apasionado por los arcades y una chica silenciosa continúan su romance a través de videojuegos de los 90','En la segunda temporada Haruo espera a Akira bajo la lluvia frente al arcade sabiendo que ella irá inevitablemente','Akira Oono se comunica casi exclusivamente a través de expresiones faciales y acciones sin usar palabras propias'],
+['haruhi','Haruhi Suzumiya','Una chica con poderes cósmicos que ignora completamente que los tiene funda un club escolar de lo sobrenatural','Kyon resulta ser el único capaz de interactuar con Haruhi sin que ella inconscientemente altere la realidad','Haruhi creó sin saberlo el Data Overmind, los viajeros del tiempo y todos los espers que aparecen en la serie'],
+['clannad','Clannad After Story','Un estudiante problemático y una chica de salud frágil forman una familia enfrentando la más dura de las pérdidas','After Story explora la paternidad real y el duelo con una profundidad emocional devastadora y considerada la más intensa','El título Clannad significa familia en irlandés gaélico, siendo el tema central de toda la saga completa'],
+['anohana','AnoHana','Un grupo de amigos de la infancia se reúne de adultos para ayudar al fantasma de su amiga Menma a pasar al otro lado','Menma insiste en que su deseo pendiente no tiene que ver con ascender al cielo generando confusión en todo el grupo','El nombre real de Menma es Meiko Honma y el apodo Menma se lo pusieron sus amigos durante su infancia juntos'],
+['toradora','Toradora','La chica más temida del instituto y el chico más intimidante resultan ser los más inofensivos de todos','Ryuji que limpia y cocina perfectamente y Taiga que no puede vivir sola se ayudan a conquistar a sus respectivos crushes','El título Toradora combina Tora tigre refiriéndose a Taiga y Dora abreviación de dragón refiriéndose a Ryuji'],
+['shigatsu','Your Lie in April','Un pianista que físicamente dejó de escuchar su propia música conoce a una violinista que cambia completamente su vida','Kousei Arima no puede percibir las notas que él mismo toca después de la muerte traumática de su madre controladora','Kaori mintió a Kousei diciendo que le gustaba Watari solo para tener una excusa para acercarse al pianista que realmente amaba'],
+['mushishi','Mushishi','Un hombre de cabello blanco viaja por el Japón rural estudiando y resolviendo casos de seres primordiales invisibles','Los Mushi son organismos que existen en el límite entre lo animado y lo inanimado sin consciencia ni intenciones malignas','Ginko no puede quedarse mucho tiempo en ningún lugar porque los Mushi se sienten atraídos por él y se acumulan a su alrededor'],
+['samurai_champloo','Samurai Champloo','Dos samurais con estilos opuestos y una chica viajan buscando al misterioso samurai que huele a girasoles','Jin usa kenjutsu clásico y formal mientras Mugen usa un estilo capoeira-breakdance completamente inventado','El samurai que huele a girasoles que busca Fuu durante todo el viaje resulta ser su propio padre biológico'],
+['erased','Erased','Un hombre puede retroceder brevemente en el tiempo justo antes de que ocurra un accidente para prevenirlo','La serie se llama en japonés Boku dake ga Inai Machi que significa La ciudad donde solo yo no existo','El color azul en el opening y la paleta visual simbolizan la inocencia de la infancia que Satoru intenta recuperar y proteger'],
+['parasyte','Parasyte','Un estudiante evita ser controlado por un parásito que termina fusionándose con su mano derecha únicamente','El parásito Migi cuyo nombre significa simplemente Derecha en japonés comunica información científica a Shinichi constantemente','Los parásitos toman el control del cerebro del host en los primeros segundos; Migi falló porque el auricular de Shinichi lo desvió'],
+['paprika','Paprika','Una terapia experimental que permite compartir sueños es robada y las pesadillas comienzan a invadir la realidad','El desfile de pesadillas combina objetos cotidianos en una procesión surrealista que devora y absorbe todo lo que encuentra','Christopher Nolan confirmó públicamente que la película Inception tomó directa inspiración visual y conceptual de Paprika'],
+['planetes','Planetes','Recolectores de basura espacial en el año 2075 trabajan en un oficio despreciado pero absolutamente vital para la humanidad','Hachimaki Hoshino sueña obsesivamente con ir a Júpiter y comienza a sacrificar sus relaciones personales por ese objetivo','La representación de la física y mecánica orbital en Planetes es una de las más precisas y realistas en toda la historia del anime'],
+['nana','Nana','Dos chicas con el mismo nombre y vidas completamente opuestas comparten un apartamento en el centro de Tokio','Una Nana toca el bajo en una banda punk de nombre BLAST mientras la otra busca desesperadamente casarse con su novio','La serie quedó inconclusa en manga por la enfermedad de la autora Ai Yazawa que tuvo que hospitalizar en 2009 y nunca retomó'],
+['pingpong','Ping Pong The Animation','Dos amigos de la infancia con filosofías completamente opuestas se enfrentan en el mundo del ping pong competitivo','El apodado Héroe que espera Peko durante toda la historia resulta no ser nadie externo sino su propia versión liberada','Smile limita conscientemente sus habilidades en cada partido porque genuinamente no encuentra ningún significado en ganar'],
+['tatami','Tatami Galaxy','Un estudiante universitario revive repetidamente su primer año eligiendo diferentes clubs sin encontrar la vida ideal rosa','En cada loop el protagonista elige un club diferente pero siempre termina igual porque el problema está dentro de él mismo','Solo en el episodio final al aceptar su vida ordinaria y no buscar la ideal todos los loops colapsan en uno satisfactorio'],
+['madeabyss','Made in Abyss','Dos niños descienden hacia el fondo de una enorme fosa misteriosa llena de reliquias y criaturas peligrosas','La llamada Maldición del Abismo causa efectos físicos devastadores al intentar ascender de vuelta hacia la superficie','Reg resulta ser en realidad un robot hollow diseñado específicamente para proteger a Lyza, la madre biológica de Riko'],
+['houseki','Houseki no Kuni','Seres compuestos de gemas minerales deben defender su territorio de entidades lunares que los quieren como decoraciones','Phosphophyllite empieza como la gema más débil e inútil del grupo pero busca activamente servir y eventualmente se transforma completamente','Las gemas son en realidad almas humanas que fueron fusionadas con minerales en un experimento budista fallido hace milenios'],
+['spice','Spice and Wolf','Un mercader itinerante medieval acepta llevar consigo a una diosa lobo pagana que lleva siglos dormida en los cultivos','Lawrence y Holo negocian y comercian juntos aprovechando que ella tiene siglos de experiencia económica y él conocimiento práctico actual','El conflicto central entre la Iglesia monoteísta y Holo refleja directamente la tensión histórica real entre el paganismo y el monoteísmo medieval'],
+['natsume','Natsume Book of Friends','Un joven que puede ver espíritus hereda el libro de su abuela lleno de nombres de yokai que juraron servirle','Devolver cada nombre a su yokai correspondiente es el arco central episódico; cada devolución es una historia autoconclusiva','El Nyanko-sensei es en realidad el poderosísimo yokai Madara que sirve a Natsume fingiendo ingenuidad para quedarse cerca del libro'],
+['bocchi','Bocchi the Rock','Una chica con ansiedad social tan severa que la paraliza descubre que puede tocar guitarra sola para millones de fans online','Bocchi tiene un canal de YouTube secreto como Guitar Hero con miles de seguidores pero nadie sabe quién es en persona','El nombre Bocchi proviene directamente de hitoribocchi que en japonés significa estar totalmente solo sin compañía de nadie'],
+['kaguya','Kaguya-sama Love is War','Dos estudiantes del consejo estudiantil se enamoran pero ninguno quiere confesar primero para no perder el poder','Kaguya Shinomiya proviene de una de las familias más poderosas y ricas de Japón y aplica estrategia militar al amor','El personaje de Ishigami Yuu tiene el arco emocional más profundo y sorprendente de toda la serie aunque inicialmente parece secundario'],
+['spyfamily','Spy x Family','Un espía de alto nivel una asesina a sueldo y una niña telepática accidentalmente forman una familia funcional','Ninguno de los tres sabe los secretos de los otros dos y Anya que puede leerles la mente decide guardar todos los secretos','La operación encubierta se llama Strix nombre que corresponde al género de búho considerado el más agresivo de su familia'],
+['chainsawman','Chainsaw Man','Un joven con deudas hace un contrato con un perro demonio y ambos se fusionan en un ser con motosierra en la cabeza','El perro Pochita se sacrifica por Denji cuyo único sueño era vivir una vida ordinaria con novia y comer pan con mermelada','El Fear Devil Diablo del Miedo es en teoría invencible porque el miedo es un concepto absolutamente universal en todos los mundos posibles'],
+['oshinoko','Oshi no Ko','Un médico que admiraba a una idol reencarna sorprendentemente como su propio hijo con todos sus recuerdos intactos','La trama combina la industria del entretenimiento japonés con elementos de isekai de forma completamente única y meta','La estrella de colores brillantes en los ojos de los personajes representa la artificialidad inherente y la mentira del mundo del espectáculo'],
+['rezero2','Re:Zero Season 2','Subaru descubre el origen del santuario mágico y la verdad detrás de las brujas que dan forma a su mundo entero','Beatrice lleva cuatrocientos años esperando en la Gran Biblioteca a la persona específica que la liberará de su contrato con Echidna','El nombre Beatrice es una referencia directa a la Beatriz de la Divina Comedia de Dante que guía al protagonista hacia la luz'],
+['overlord','Overlord','Un jugador queda atrapado en su videojuego favorito con su personaje de máximo nivel que es un ser de huesos no-muerto','Ainz Ooal Gown que en realidad es Momonga trata de descubrir si existen otros jugadores reales atrapados en ese mismo mundo','Los guardianes del Piso 10 de Nazarick eran NPCs diseñados por otros 40 jugadores del gremio que Ainz extraña profundamente'],
+['kodomonomondai','No Game No Life','Dos hermanos NEETs que son considerados leyendas urbanas en videojuegos son transportados a un mundo donde todo se resuelve con juegos','Sora y Shiro que juntos se autodenominan como el jugador Blank consideran que perder ante cualquier oponente es literalmente imposible','La regla diez del mundo Disboard establece que los Pledges juramentos de los juegos tienen fuerza de ley absoluta e irrevocable'],
+['konosuba','KonoSuba','Un otaku muere de forma ridícula y es enviado a otro mundo pudiendo llevarse como ayuda a una diosa completamente inútil','Aqua es la diosa del agua pero llora constantemente gasta todo el dinero en bebida y resulta ser una carga constante para el grupo','El verdadero nombre de Megumin simplemente es Megumin ya que los nombres ridículos son tradición del clan de magos Crimson Demon'],
+['goblinslayer','Goblin Slayer','Un cazador de aventuras que únicamente acepta misiones relacionadas con goblins busca exterminarlos a todos sin excepción','Goblin Slayer perdió a su hermana y a todos sus amigos de infancia en un ataque de goblins cuando ambos eran muy pequeños','La marejada de Saika es una espada maldita que convierte a sus víctimas en sirvientes del portador propagando el amor de forma violenta'],
+['mob','Mob Psycho 100','Un estudiante con poderes psíquicos extremadamente reprimidos trabaja para un autoproclamado vidente que en realidad es un fraude','Reigen Arataka no posee ningún poder psíquico real pero usa psicología y lógica con sorprendente efectividad para resolver cada caso','La explosión con signo de interrogación de Mob ocurre cuando queda inconsciente y sus emociones reprimidas actúan completamente solas'],
+['opm','One Punch Man','El héroe más poderoso del mundo vence a todos sus oponentes con un solo golpe y lleva una vida de profundo aburrimiento existencial','Saitama realizó un entrenamiento aparentemente simple de tres años: cien flexiones abdominales sentadillas y diez kilómetros diarios sin descanso','Saitama perdió todo el cabello como consecuencia directa de su entrenamiento extremo según confirma él mismo en el manga original'],
+['gintama','Gintama','Un samurai vago y adicto al azúcar administra una agencia de trabajos temporales en un Tokio feudal invadido por alienígenas','Gintoki Sakata fue apodado el Rey Blanco Demoníaco en la guerra de resistencia contra los aliens antes de convertirse en un freelancer','La serie se hace famosa mundialmente por romper la cuarta pared constantemente y por sus innumerables referencias y parodias de otros animes'],
+['dr_stone','Dr. Stone','Toda la humanidad queda petrificada simultáneamente y un genio científico despierta miles de años después para reconstruir la civilización','Senku Ishigami usa el mnemónico diez billones por ciento para todo y reconstruye metódicamente la tecnología humana desde el inicio absoluto','La causa de la petrificación masiva se explica en el arco espacial siendo enviada como señal desde el futuro usando una sonda llamada Medusa'],
+['fairytail','Fairy Tail','Un equipo caótico de magos del gremio más destructivo de Fiore enfrenta amenazas cada vez mayores al mundo de la magia','Natsu Dragneel es un Mago Destructor de Llamas que fue criado directamente por el dragón de fuego llamado Igneel','Natsu resulta ser en realidad E.N.D. Etherious Natsu Dragneel el demonio más poderoso creado por el mago oscuro Zeref Dragneel'],
+['loghoriz','Log Horizon','Treinta mil jugadores japoneses quedan atrapados en un MMORPG y en lugar de intentar escapar reconstruyen la sociedad dentro del juego','Shiroe a diferencia de todos los protagonistas del género no combate directamente sino que usa diplomacia política y estrategia como armas','La diferencia clave de Log Horizon con otros isekai es que los Elder Tail tienen veinte años de historia previa que define profundamente la política'],
+['ttgl','Gurren Lagann','Un joven del subsuelo sube a la superficie para combatir tiranos usando robots que se fusionan y crecen exponencialmente','Simon comienza como el taladrador del equipo pero crece hasta pilotar el robot más grande del universo contra el destino mismo','El Gurren Lagann y posteriormente el Super Galaxy Gurren Lagann funcionan con Poder Espiral generado por la evolución misma de los seres vivos'],
+['killakill','Kill la Kill','Una estudiante con medio uniforme especial busca al asesino de su padre en una escuela dominada por uniformes con poderes sobrehumanos','La ropa Kamui está confeccionada con fibra de vida alienígena que otorga poderes sobrehumanos pero requiere sangre para activarse','Ryuko Matoi y Satsuki Kiryuin son en realidad hermanas biológicas y Ragyo Kiryuin es la madre villana de ambas protagonistas'],
+['darlingfranxx','Darling in the FranXX','Niños criados como armas pilotan mecas en parejas mixtas en un mundo post-apocalíptico donde los adultos han olvidado cómo reproducirse','Hiro el protagonista no puede pilotar solo hasta que conoce a Zero Two una chica de origen klaxosaurio mitad humana mitad alienígena','Kokoro y Mitsuru tienen el primer bebé concebido y nacido naturalmente en siglos en este universo marcando un hito histórico para la humanidad'],
+['promare','Promare','Bomberos con poderes de hielo llamados Burning Rescue combaten contra humanos mutados llamados Burnish que generan llamas incontrolables','Galo Thymos es el bombero más entusiasta de todos mientras Lio Fotia lidera a los Burnish que buscan justicia para su causa propia','El mecha final llamado Deus X Machina que construyen juntos Galo y Lio visualmente referencia directamente el Lagann de Gurren Lagann'],
+['ideon','Space Runaway Ideon','Colonos humanos en un planeta alienígena activan accidentalmente un mecha antiguo y son perseguidos sin descanso por los Buff Clan','El Ideon posee una energía llamada Id que teóricamente no tiene límite superior y crece con el deseo de supervivencia de su tripulación','La película final Be Invoked termina con el Ideon destruyendo el universo completo y todas las almas renaciendo en una nueva existencia'],
+['rahxephon','RahXephon','Un joven en un Tokio aislado descubre que es el instrumentador de un mecha biomecánico que tiene el poder de reescribir la realidad','Ayato y Quon están vinculados a través del tiempo por una melodía musical que trasciende las líneas temporales y la muerte misma','El Instrumento Final de RahXephon puede resetear completamente la realidad y el final es notablemente optimista a diferencia de Evangelion'],
+['sarazanmai','Sarazanmai','Tres chicos de secundaria son transformados en kappas por un príncipe y deben robarle el campo desiderativo a zombis alienígenas','La serie explora la conexión emocional real versus las conexiones superficiales en la era de redes sociales de forma surrealista y directa','El director Kunihiko Ikuhara utiliza kappas del folclore japonés como metáfora de personas que suprimen sus deseos por miedo al rechazo social'],
+['texhnolyze','Texhnolyze','En una ciudad subterránea en decadencia los humanos reemplazan sus extremidades con partes mecánicas llamadas Texhnolyze para sobrevivir','Ichise un boxeador pierde ambas extremidades y las reemplaza convirtiéndose en un soldado en el conflicto entre las facciones de la ciudad','La serie deliberadamente comienza con cinco episodios sin diálogo para comunicar la alienación y vacío existencial de los personajes directamente'],
+['niea7','NieA_7','Una chica pobre de provincia comparte apartamento con un alien perezoso sin registro en la Tierra en un Japón post-primera contacto','NieA es un alien de subclase sin señal ni registro oficial que vive en la azotea del baño donde trabaja Mayuko como empleada','La serie fue creada por Yoshitoshi ABe el mismo diseñador de Serial Experiments Lain como exploración más relajada y cotidiana de la alienación'],
+['haibane','Haibane Renmei','Seres de alas pequeñas e imperfectas y halos torcidos viven dentro de los muros de una ciudad cerrada que no pueden abandonar','Las manchas de pecado que aparecen en las alas de los Haibane revelan la angustia interior y culpa no resuelta de cada uno de ellos','La ceremonia del Día del Vuelo ocurre cuando un Haibane finalmente acepta y perdona su culpa pasada permitiéndole abandonar la ciudad'],
+['kaiba','Kaiba','En un mundo donde la memoria puede almacenarse en chips intercambiables un hombre amnésico busca su identidad y a la persona que ama','Kaiba puede trasladarse a diferentes cuerpos pero el amor que siente por Neira persiste más allá de cualquier cambio físico o de memoria','El antagonista Warp resulta ser la versión corrupta del propio Kaiba proveniente de una línea temporal alternativa donde perdió todo'],
+['now_and_then','Now and Then, Here and There','Un niño japonés profundamente optimista es transportado involuntariamente a un futuro post-apocalíptico de brutalidad extrema','El protagonista Shu mantiene su optimismo inquebrantable ante cada horror lo que llevó a la serie a ser criticada por ser más oscura que cualquier shonen','El villain Hamdo tiene episodios clínicos de pánico e inestabilidad mental cuya psicología fue específicamente consultada con especialistas para la serie'],
+['flcl','FLCL','Un estudiante aburrido de provincia es golpeado en la cabeza por una chica con vespa y de su frente empiezan a brotar robots gigantes','La llegada de Haruhara Haruko desencadena en Naota un proceso de madurez sexual y emocional representado metafóricamente como combate mecha','FLCL es considerada por críticos una de las obras más densas en simbolismo y metáforas sobre la pubertad producidas en el medio del anime'],
+['carpetcrawlers','The Tatami Galaxy','Un universitario revive su primer año universitario en loops infinitos eligiendo diferentes clubs sin poder encontrar jamás la vida ideal','Cada loop termina igual porque el verdadero problema no es qué club elige sino la actitud del protagonista hacia su propia vida y tiempo','Solo al final cuando acepta la vida ordinaria sin buscar la utopía todos los loops paralelos colapsan finalmente en uno único satisfactorio'],
+['kids_slope','Kids on the Slope','En el Japón de los años 60 un estudiante de piano clásico descubre el jazz a través del energético baterista de su nuevo barrio provincial','La improvisación característica del jazz se convierte en la metáfora central perfecta para las relaciones y emociones de todos los personajes','La escena del concierto de jazz en la iglesia al final es considerada unánimemente una de las mejores escenas musicales de toda la historia del anime'],
+['aria','Aria','En el Marte terraformado del año 2301 ahora llamado Aqua jóvenes gondoleras aprenden el noble oficio de navegar en la ciudad de Neo Venezia','Akari Mizunashi aprende progresivamente que cada momento ordinario de la vida es en sí mismo un milagro si se vive con plena atención y presencia','La ciudad de Neo Venezia es una réplica arquitectónica exacta y meticulosa de la ciudad de Venecia construida sobre el planeta Marte terraformado'],
+['nichibros','Daily Lives of High School Boys','Tres amigos de preparatoria pasan sus días libres haciendo actividades completamente absurdas e imaginando situaciones ridículas juntos','La serie funciona como una parodia directa del subgénero slice-of-life femenino pero vista desde la perspectiva completamente opuesta masculina','El segmento recurrente de Momentos Literarios del Río donde los chicos tienen conversaciones épicas junto al río es el más citado y recordado de la serie'],
+['mushishi2','Mushishi Zoku Shou','Ginko continúa su viaje por el Japón rural investigando casos de Mushi en una segunda temporada igualmente episódica y meditativa','Cada episodio autoconclusivo explora una faceta diferente de la relación entre los Mushi y los seres humanos en el ecosistema natural','Ginko no puede establecerse permanentemente en ningún lugar específico porque los Mushi se acumulan magnéticamente cerca de su presencia única'],
+['hyouka','Hyouka','Un estudiante que evita desperdiciar energía en cualquier cosa innecesaria es arrastrado hacia el club de literatura y sus misterios cotidianos','Oreki Houtarou y Eru Chitanda forman un dúo donde la energía desbordante de ella contrasta perfectamente con la economía total de él','El misterio del festival escolar Kanya y su relación con el tío de Chitanda es el arco más elaborado y emocionalmente denso de toda la serie'],
+['monogatari','Monogatari Series','Un estudiante que sobrevivió a un encuentro con un vampiro ayuda a diversas chicas que sufren problemas con aberraciones sobrenaturales','Cada arco lleva el nombre de una chica y una aberración como Hitagi Crab Mayoi Snail o Nadeko Snake vinculando su problema a su psicología','La famosa escena del cepillo de dientes en Nisemonogatari generó tal debate internacional que se convirtió en un meme permanente de la cultura otaku'],
+['trigun','Trigun','Un pistolero que porta una inmensa recompensa sobre su cabeza es en realidad un ser de energía que aborrece profundamente matar','Vash el Estampida cuya recompensa asciende a 60 mil millones de dólares en double dollars resulta ser una planta humanoide de energía infinita','Su hermano gemelo Knives creó a Vash como instrumento para aniquilar a la humanidad pero Vash eligió activamente oponerse a ese destino'],
+['escaflowne','Vision of Escaflowne','Una chica normal es transportada al mundo de Gaea donde se enreda en una guerra de naciones medievales con mecas blindados llamados Guymelef','Van Fanel es el rey del reino destruido de Fanelia y su meca Escaflowne funciona literalmente usando su corazón energético como fuente de poder','El Mystic Moon visible en el cielo de Gaea es la propia Tierra vista desde ese mundo paralelo que orbita en una relación cosmológica especial'],
+['hellsing','Hellsing Ultimate','Una organización secreta británica usa al vampiro más antiguo y poderoso del mundo para combatir amenazas sobrenaturales para la Corona','Alucard puede liberar diferentes Niveles de Restricción para acceder a poderes crecientes siendo el Nivel Cero el más devastador y letal posible','El nombre Alucard deletreado al revés forma exactamente Dracula confirmando que Alucard es el mismísimo Conde Drácula original de la historia'],
+['blacklagoon','Black Lagoon','Un businessman japonés es capturado por piratas y decide voluntariamente unirse a ellos como mensajero en la ciudad criminal de Roanapur','Revy es la pistolera más letal de toda Roanapur y usa dos berettas 92FS altamente modificadas con el estilo llamado Dual Wielding'],
+['planetes2','Planetes cont','Los recolectores de basura espacial deben además lidiar con una organización terrorista que busca detener el desarrollo espacial humano','Hachimaki se une al programa de viaje a Júpiter pero debe enfrentar las consecuencias emocionales de priorizar su sueño sobre las personas que ama','La representación técnica de la mecánica orbital el vacío espacial y las consecuencias del debris en órbita es consultada con expertos reales de la ESA'],
+['ergoprxy','Ergo Proxy','En una ciudad biodomo post-apocalíptica una inspectora investiga crímenes cometidos por androides que desarrollaron consciencia propia','Re-L Mayer descubre que los Proxy seres de enorme poder están conectados al origen mismo de la civilización que cree conocer en la cúpula','El nombre del protagonista Vincent Law y su alias Ergo Proxy conecta directamente con la frase latina cogito ergo sum pienso luego existo'],
+['texhnolyze2','Texhnolyze cont','Ichise descubre que la ciudad de Lux tiene una historia mucho más profunda vinculada a experimentos de unión entre lo orgánico y lo mecánico','El grupo Organo que controla la ciudad comienza a perder el control frente a la facción Racan que rechaza toda tecnología de reemplazo','La serie deliberadamente no explica muchos de sus elementos simbólicos dejando que el espectador construya activamente su propia interpretación válida'],
+['utena','Revolutionary Girl Utena','Una chica que quiere ser príncipe compite en duelos secretos para proteger a la Rosa Prometida de los poderes del Consejo Estudiantil','Cada duelo en la serie representa visualmente una relación de poder entre los personajes y quién tiene el control de la voluntad del otro','El director Kunihiko Ikuhara la concibió como una deconstrucción completa del shoujo clásico y las dinámicas de poder en el romance adolescente'],
+['luckyStar','Lucky Star','Cuatro amigas de preparatoria tienen conversaciones absolutamente mundanas sobre comida anime y la vida cotidiana ordinaria japonesa','El anime es famoso por abrir con cuatro minutos completos discutiendo la forma correcta y filosóficamente correcta de comer un chocolate coronet','Lucky Star fue uno de los primeros animes en convertirse en un fenómeno de meta-humor donde los personajes hablan explícitamente de ser personajes de anime'],
+['amagami','Amagami SS','Un chico fue rechazado por una chica el día de San Valentín y años después tiene diferentes historias de amor con distintas chicas del instituto','La serie utiliza un formato de omnibus donde cada arco de cuatro episodios se resetea completamente para explorar un romance diferente e independiente','Es una de las pocas adaptaciones de visual novel que logra representar múltiples rutas de personajes sin crear discontinuidades narrativas graves'],
+['accelworld','Accel World','Un estudiante gordito e inseguro descubre un programa que acelera el tiempo subjetivo a mil veces la velocidad normal del mundo real','Haruyuki Arita conoce a la estudiante más popular del instituto quien le ofrece poderes en el Brain Burst a cambio de convertirse en su caballero guardián','La conexión con Sword Art Online del mismo autor existe de forma canónica siendo Accel World su secuela cronológica directa en el futuro'],
+['girlsundpanzer','Girls und Panzer','En un mundo donde el combate de tanques escolares es considerado una elegante disciplina artística femenina como el ikebana o el kendo','Miho Nishizumi que huyó de su familia de elite en el sensha-dō debe liderar al equipo de tanques de su nueva escuela para evitar que la cierren','La serie es famosa por su precisión técnica histórica en los modelos de tanques alemanes soviéticos y americanos de la Segunda Guerra Mundial'],
 ];
 
-/* Quiz state */
-let quizState=null;
-let quizTimer=null;
-
-const diffConfig={
-  facil:  {label:'Fácil',      icon:'⭐',hintIdx:0,questions:10,timeLimit:30,desc:'Premisa básica del anime'},
-  medio:  {label:'Medio',      icon:'⚡',hintIdx:1,questions:15,timeLimit:25,desc:'Detalles del plot y personajes'},
-  dificil:{label:'Difícil',    icon:'💀',hintIdx:2,questions:20,timeLimit:20,desc:'Datos técnicos y arcos'},
-  otaku:  {label:'Modo Otaku', icon:'🔥',hintIdx:3,questions:25,timeLimit:15,desc:'Ultra específico para fans reales'}
+/* ================================================================
+   QUIZ ENGINE — 3 modos, 10 preguntas, clic directo = siguiente
+================================================================ */
+const modos={
+  facil:  {label:'Sencillo', icon:'⭐', hintIdx:0, total:10, win:6,  color:'#4ade80', desc:'Premisa básica · Ganas con 6/10'},
+  medio:  {label:'Medio',    icon:'⚡', hintIdx:1, total:10, win:8,  color:'#fbbf24', desc:'Detalles del plot · Ganas con 8/10'},
+  dificil:{label:'Difícil',  icon:'💀', hintIdx:2, total:10, win:10, color:'#f87171', desc:'Datos específicos · Solo con 10/10'}
 };
 
-const funnyPhrases={
-  win:[
-    '¡Eres el verdadero Hokage del conocimiento otaku! 🍜',
-    '¡Desbloqueaste el Susanoo de la cultura anime! ⚡',
-    '¡PLUS ULTRA en conocimiento de anime! 💥',
-    '¡Eres el maestro Hunter x Hunter! Togashi ya se rindió pero tú no! 😤',
-    '¡Tu nivel de poder supera al de Saitama! 👊',
-    '¡Gojo Satoru dice: "El más grande del mundo eres tú"! 🔵',
-    '¡Rimuru te nombra gobernador del reino del conocimiento! 👑',
-    '¡El Death Note ya tiene tu nombre escrito: Leyenda del Anime! 📓'
-  ],
-  lose:[
-    '¡Necesitas más entrenamiento, joven padawan del anime! 😅',
-    '¡Eres como Goku frente a Beerus: necesitas más tiempo de roca! 🐱',
-    '¡Bocchi tocaría guitarra nerviosa a tu lado! 🎸',
-    '¡Hasta Yui de K-On sabe más que tú... y ella no sabe nada! 🍰',
-    '¡Eres el Aqua de los conocedores de anime: inútil pero amado! 💧',
-    '¡Ni siquiera Shinji se rindió tanto como tu cerebro hoy! 😭',
-    '¡Deku dice: "No te rindas, sigue viendo anime"! 💪',
-    '¡El Gintoki de tu cerebro está comiendo dulces en lugar de estudiar! 🍭'
-  ]
-};
+const winMsgs=[
+  '¡Eres un verdadero otaku de élite! 🏆',
+  '¡Gojo Satoru confirma que eres el más fuerte! 🔵',
+  '¡PLUS ULTRA en conocimiento anime! 💥',
+  '¡Rimuru te nombra gobernador del reino del conocimiento! 👑',
+  '¡Togashi ya se rindió pero tú nunca! 😤',
+  '¡El Death Note tiene tu nombre: Leyenda del Anime! 📓'
+];
+const loseMsgs=[
+  '¡Sigue viendo anime, no te rindas! 💪',
+  '¡Bocchi tocaría guitarra nerviosa junto a ti! 🎸',
+  '¡Aqua diría que eres inútil pero amado! 💧',
+  '¡Shinji aguantó más que tu cerebro hoy! 😭',
+  '¡El Gintoki de tu cerebro solo come dulces! 🍭',
+  '¡Hasta Yui de K-On sabe más que tú! 🍰'
+];
+
 
 function openQuiz(){
   const html='<div id="quiz-root" style="height:100%;display:flex;flex-direction:column;overflow:hidden;"></div>';
-  openWindow('Anime Test','🎮',html,680,520,'quiz');
+  openWindow('Anime Test','🎮',html,700,540,'quiz');
   setTimeout(renderQuizStart,60);
 }
 
@@ -1813,141 +2096,165 @@ function renderQuizStart(){
   const root=document.getElementById('quiz-root');
   if(!root)return;
   root.innerHTML=`
-  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:0;padding:20px;text-align:center;overflow-y:auto;">
-    <div style="font-size:44px;margin-bottom:8px;">🎮</div>
-    <div style="font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:#fff;text-shadow:0 0 20px var(--purple);margin-bottom:4px;">ANIME TEST</div>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:24px;">${quizDB.length} animes — ¿Cuántos reconoces?</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:480px;margin-bottom:16px;">
-      ${Object.entries(diffConfig).map(([k,v])=>`
-      <div onclick="startQuiz('${k}')" style="cursor:pointer;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.25);border-radius:14px;padding:18px 14px;transition:all 0.18s;text-align:left;"
-        onmouseover="this.style.background='rgba(168,85,247,0.2)';this.style.borderColor='rgba(168,85,247,0.55)';this.style.transform='translateY(-2px)'"
-        onmouseout="this.style.background='rgba(168,85,247,0.08)';this.style.borderColor='rgba(168,85,247,0.25)';this.style.transform='translateY(0)'">
-        <div style="font-size:22px;margin-bottom:6px;">${v.icon}</div>
-        <div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">${v.label}</div>
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">${v.desc}</div>
-        <div style="font-size:10px;color:#64748b;">${v.questions} preguntas · ${v.timeLimit}s cada una</div>
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;overflow-y:auto;gap:0;">
+    <div style="font-size:48px;margin-bottom:10px;">🎮</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;color:#fff;text-shadow:0 0 20px var(--purple);margin-bottom:6px;">ANIME TEST</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:28px;">${quizDB.length} animes en la base de datos · 10 preguntas por partida</div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px;">
+      ${Object.entries(modos).map(([k,v])=>`
+      <div onclick="startQuiz('${k}')"
+        style="cursor:pointer;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 20px;transition:all 0.18s;display:flex;align-items:center;gap:16px;text-align:left;"
+        onmouseover="this.style.background='rgba(255,255,255,0.1)';this.style.borderColor='${v.color}';this.style.transform='translateX(4px)'"
+        onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)';this.style.transform='none'">
+        <div style="font-size:30px;flex-shrink:0;">${v.icon}</div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;color:${v.color};font-family:'Orbitron',sans-serif;margin-bottom:3px;">${v.label}</div>
+          <div style="font-size:11px;color:#94a3b8;">${v.desc}</div>
+        </div>
+        <div style="font-size:20px;color:rgba(255,255,255,0.2);">›</div>
       </div>`).join('')}
     </div>
-    <div style="font-size:10px;color:#475569;">Necesitas 80% para ganar · Clic en la dificultad para empezar</div>
   </div>`;
 }
 
-function startQuiz(diff){
-  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
-  const cfg=diffConfig[diff];
-  const shuffled=[...quizDB].sort(()=>Math.random()-0.5);
-  const selected=shuffled.slice(0,cfg.questions);
-  quizState={diff,cfg,questions:selected,idx:0,score:0};
-  renderQuizQuestion();
+function startQuiz(modo){
+  const m=modos[modo];
+  const pool=[...quizDB].sort(()=>Math.random()-0.5).slice(0,m.total);
+  quizState={modo,m,pool,idx:0,score:0,log:[]};
+  renderQuestion();
 }
 
-function renderQuizQuestion(){
+function renderQuestion(){
   const root=document.getElementById('quiz-root');
   if(!root||!quizState)return;
-  const{cfg,questions,idx}=quizState;
-  if(idx>=questions.length){renderQuizResult();return;}
+  const{m,pool,idx,score}=quizState;
 
-  const q=questions[idx];
-  const hint=q[2+cfg.hintIdx];
-  const correctName=q[1];
-  const wrongPool=quizDB.filter(x=>x[0]!==q[0]).sort(()=>Math.random()-0.5).slice(0,3);
-  const opts=[correctName,...wrongPool.map(w=>w[1])].sort(()=>Math.random()-0.5);
-  const pct=Math.round((idx/cfg.questions)*100);
+  if(idx>=m.total){renderResult();return;}
 
-  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
-  let timeLeft=cfg.timeLimit;
+  const q=pool[idx];
+  const hint=q[2+m.hintIdx];
+  const correct=q[1];
+
+  // Generate 3 wrong options from different questions
+  const wrongs=[...quizDB].filter(x=>x[0]!==q[0]).sort(()=>Math.random()-0.5).slice(0,3).map(x=>x[1]);
+  const opts=[correct,...wrongs].sort(()=>Math.random()-0.5);
+  const prog=Math.round((idx/m.total)*100);
 
   root.innerHTML=`
   <div style="display:flex;flex-direction:column;height:100%;">
-    <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;">
-      <span style="font-size:11px;color:#94a3b8;white-space:nowrap;">Pregunta ${idx+1}/${cfg.questions}</span>
+    <!-- header -->
+    <div style="padding:12px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <span style="font-size:11px;color:#64748b;white-space:nowrap;font-family:'Orbitron',sans-serif;">${m.icon} ${m.label}</span>
       <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:3px;height:5px;overflow:hidden;">
-        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--purple),#ff6eb4);transition:width 0.3s;"></div>
+        <div style="width:${prog}%;height:100%;background:linear-gradient(90deg,${m.color},rgba(255,255,255,0.5));transition:width 0.3s;"></div>
       </div>
-      <span style="font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--blue);min-width:32px;text-align:right;" id="q-timer">${timeLeft}s</span>
-      <span style="font-size:11px;color:#4ade80;white-space:nowrap;">✓ ${quizState.score}</span>
+      <span style="font-size:11px;color:${m.color};white-space:nowrap;font-weight:700;font-family:'Orbitron',sans-serif;">${idx+1}/${m.total}</span>
+      <span style="font-size:11px;color:#4ade80;white-space:nowrap;">✓ ${score}</span>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 18px;gap:14px;overflow-y:auto;">
-      <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:12px;padding:14px 16px;">
-        <div style="font-size:9px;color:var(--purple);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-weight:700;">${cfg.label} — Pista</div>
-        <div style="font-size:13px;color:#e2e8f0;line-height:1.75;">${hint}</div>
+    <!-- pista -->
+    <div style="flex:1;display:flex;flex-direction:column;padding:18px;gap:16px;overflow-y:auto;">
+      <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.2);border-radius:12px;padding:16px;">
+        <div style="font-size:9px;color:${m.color};text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-weight:700;">${m.label} — Pista</div>
+        <div style="font-size:13px;color:#e2e8f0;line-height:1.7;">${hint}</div>
       </div>
       <div style="font-size:11px;color:#64748b;text-align:center;">¿De qué anime es esta descripción?</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="quiz-opts">
-        ${opts.map((o,i)=>`<button id="qopt-${i}" data-correct="${o===correctName}" data-answered="0" onclick="answerQuiz(this,${JSON.stringify(o===correctName)},${JSON.stringify(correctName)})" style="background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.25);border-radius:10px;color:#e2e8f0;padding:12px 10px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;text-align:left;line-height:1.4;transition:all 0.15s;"
-          onmouseover="if(this.dataset.answered==='0')this.style.background='rgba(168,85,247,0.18)'"
-          onmouseout="if(this.dataset.answered==='0')this.style.background='rgba(255,255,255,0.05)'">${o}</button>`).join('')}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        ${opts.map(o=>`
+        <button onclick="pickAnswer(this,'${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}',${JSON.stringify(o===correct)})"
+          style="background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.3);border-radius:10px;color:#e2e8f0;padding:14px 12px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;text-align:left;line-height:1.4;transition:all 0.12s;"
+          onmouseover="this.style.background='rgba(168,85,247,0.2)';this.style.borderColor='rgba(168,85,247,0.6)'"
+          onmouseout="if(!this.dataset.done)this.style.background='rgba(255,255,255,0.05)';if(!this.dataset.done)this.style.borderColor='rgba(168,85,247,0.3)'"
+          >${o}</button>`).join('')}
       </div>
     </div>
   </div>`;
-
-  quizTimer=setInterval(()=>{
-    timeLeft--;
-    const el=document.getElementById('q-timer');
-    if(el){el.textContent=timeLeft+'s';el.style.color=timeLeft<=5?'#f87171':timeLeft<=10?'#fbbf24':'var(--blue)';}
-    if(timeLeft<=0){
-      clearInterval(quizTimer);quizTimer=null;
-      timeoutQuiz(correctName);
-    }
-  },1000);
 }
 
-function answerQuiz(btn,isCorrect,correctName){
-  if(btn.dataset.answered!=='0')return;
-  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
-  document.querySelectorAll('#quiz-opts button').forEach(b=>{b.dataset.answered='1';b.style.cursor='default';b.onmouseover=null;b.onmouseout=null;});
+function pickAnswer(btn,chosen,correct,isCorrect){
+  // Disable all buttons immediately
+  document.querySelectorAll('#quiz-root button').forEach(b=>{
+    b.dataset.done='1';
+    b.style.cursor='default';
+    b.onmouseover=null;b.onmouseout=null;
+  });
+  // Color feedback
   if(isCorrect){
-    btn.style.background='rgba(74,222,128,0.25)';btn.style.borderColor='#4ade80';btn.style.color='#4ade80';
+    btn.style.background='rgba(74,222,128,0.3)';
+    btn.style.borderColor='#4ade80';btn.style.color='#4ade80';
     quizState.score++;
   } else {
-    btn.style.background='rgba(248,113,113,0.2)';btn.style.borderColor='#f87171';btn.style.color='#f87171';
-    document.querySelectorAll('#quiz-opts button').forEach(b=>{
-      if(b.textContent.trim()===correctName){b.style.background='rgba(74,222,128,0.25)';b.style.borderColor='#4ade80';b.style.color='#4ade80';}
+    btn.style.background='rgba(248,113,113,0.2)';
+    btn.style.borderColor='#f87171';btn.style.color='#f87171';
+    // highlight correct
+    document.querySelectorAll('#quiz-root button').forEach(b=>{
+      if(b.textContent.trim()===correct){
+        b.style.background='rgba(74,222,128,0.2)';
+        b.style.borderColor='#4ade80';b.style.color='#4ade80';
+      }
     });
   }
+  // Record
+  quizState.log.push({question:quizDB.find(q=>q[1]===correct)?.[2+quizState.m.hintIdx]||'',correct,chosen,ok:isCorrect});
   quizState.idx++;
-  setTimeout(renderQuizQuestion,1300);
+  // Go to next after brief visual feedback
+  setTimeout(renderQuestion,700);
 }
 
-function timeoutQuiz(correctName){
-  document.querySelectorAll('#quiz-opts button').forEach(b=>{
-    b.dataset.answered='1';b.style.cursor='default';
-    if(b.textContent.trim()===correctName){b.style.background='rgba(74,222,128,0.25)';b.style.borderColor='#4ade80';}
-    else b.style.opacity='0.35';
-  });
-  quizState.idx++;
-  setTimeout(renderQuizQuestion,1400);
-}
-
-function renderQuizResult(){
-  if(quizTimer){clearInterval(quizTimer);quizTimer=null;}
+function renderResult(){
   const root=document.getElementById('quiz-root');
   if(!root||!quizState)return;
-  const{score,cfg,questions}=quizState;
-  const total=questions.length;
-  const pct=Math.round((score/total)*100);
-  const won=pct>=80;
-  const phrases=funnyPhrases[won?'win':'lose'];
-  const phrase=phrases[Math.floor(Math.random()*phrases.length)];
-  const stars=pct>=95?5:pct>=80?4:pct>=65?3:pct>=50?2:1;
+  const{m,score,log,modo}=quizState;
+  const won=score>=m.win;
+  const pct=Math.round((score/m.total)*100);
+  const msg=won?winMsgs[Math.floor(Math.random()*winMsgs.length)]:loseMsgs[Math.floor(Math.random()*loseMsgs.length)];
+
+  const logRows=log.map((l,i)=>`
+  <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;background:${l.ok?'rgba(74,222,128,0.07)':'rgba(248,113,113,0.07)'};border:1px solid ${l.ok?'rgba(74,222,128,0.2)':'rgba(248,113,113,0.2)'};margin-bottom:6px;">
+    <span style="font-size:15px;flex-shrink:0;margin-top:1px;">${l.ok?'✅':'❌'}</span>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:12px;color:#e2e8f0;font-weight:700;margin-bottom:2px;">${l.correct}</div>
+      ${!l.ok?`<div style="font-size:10px;color:#f87171;">Tu respuesta: ${l.chosen}</div>`:''}
+    </div>
+    <span style="font-size:10px;color:#475569;flex-shrink:0;">#${i+1}</span>
+  </div>`).join('');
 
   root.innerHTML=`
-  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;gap:12px;overflow-y:auto;">
-    <div style="font-size:50px;">${won?'🏆':'😅'}</div>
-    <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:${won?'#4ade80':'#f87171'};">${won?'¡GANASTE!':'SIGUE INTENTANDO'}</div>
-    <div style="font-size:22px;">${'⭐'.repeat(stars)}${'☆'.repeat(5-stars)}</div>
-    <div style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.25);border-radius:16px;padding:16px 28px;">
-      <div style="font-family:'Orbitron',sans-serif;font-size:38px;font-weight:900;color:${won?'#4ade80':'#f87171'};">${pct}%</div>
-      <div style="font-size:13px;color:#94a3b8;margin-top:4px;">${score} / ${total} correctas</div>
+  <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+    <!-- result header -->
+    <div style="background:${won?'rgba(74,222,128,0.1)':'rgba(248,113,113,0.08)'};border-bottom:1px solid ${won?'rgba(74,222,128,0.25)':'rgba(248,113,113,0.2)'};padding:16px 20px;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <span style="font-size:44px;">${won?'🏆':'😅'}</span>
+        <div style="flex:1;">
+          <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:${won?'#4ade80':'#f87171'};margin-bottom:4px;">${won?'¡GANASTE!':'SIGUE INTENTANDO'}</div>
+          <div style="font-size:13px;color:#94a3b8;">${score} / ${m.total} correctas · ${pct}% · Para ganar: ${m.win}/${m.total}</div>
+        </div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;color:${won?'#4ade80':'#f87171'};">${score}<span style="font-size:16px;color:#475569;">/${m.total}</span></div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#c4b5fd;background:rgba(168,85,247,0.1);border-radius:8px;padding:10px 14px;line-height:1.6;">${msg}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button onclick="startQuiz('${modo}')" style="background:linear-gradient(90deg,var(--purple),#ff6eb4);border:none;border-radius:8px;color:#fff;padding:8px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;">🔄 Repetir</button>
+        <button onclick="renderQuizStart()" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;color:#e2e8f0;padding:8px 18px;font-size:12px;cursor:pointer;">← Modos</button>
+      </div>
     </div>
-    <div style="font-size:12px;color:#c4b5fd;max-width:400px;line-height:1.7;background:rgba(168,85,247,0.08);border-radius:10px;padding:12px 16px;">${phrase}</div>
-    <div style="display:flex;gap:10px;margin-top:4px;">
-      <button onclick="startQuiz('${quizState.diff}')" style="background:linear-gradient(90deg,var(--purple),#ff6eb4);border:none;border-radius:8px;color:#fff;padding:10px 20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;">JUGAR DE NUEVO</button>
-      <button onclick="renderQuizStart()" style="background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:8px;color:#e2e8f0;padding:10px 20px;font-size:12px;cursor:pointer;">CAMBIAR DIFICULTAD</button>
+    <!-- log -->
+    <div style="flex:1;overflow-y:auto;padding:14px 16px;">
+      <div style="font-size:10px;color:#475569;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:10px;">Detalle de respuestas</div>
+      ${logRows}
     </div>
-    <div style="font-size:10px;color:#475569;">Mínimo para ganar: 80%</div>
   </div>`;
 }
 </script>
+<!-- UNPIN MODAL -->
+<div id="unpin-modal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:9800;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+  <div style="background:rgba(8,18,50,0.98);border:1px solid rgba(120,180,255,0.45);border-radius:14px;padding:24px 28px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,40,150,0.5);text-align:center;">
+    <div style="font-size:28px;margin-bottom:10px;">📌</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:#c8e8ff;font-weight:700;margin-bottom:8px;">Desanclar aplicación</div>
+    <div id="unpin-msg" style="font-size:12px;color:#8ab0d0;margin-bottom:20px;line-height:1.6;">¿Desanclar de la barra de tareas?</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="confirmUnpin()" style="background:linear-gradient(90deg,#ef4444,#dc2626);border:none;border-radius:8px;color:#fff;padding:9px 22px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;">Desanclar</button>
+      <button onclick="document.getElementById('unpin-modal').style.display='none'" style="background:rgba(255,255,255,0.08);border:1px solid rgba(120,180,255,0.3);border-radius:8px;color:#b8d8ff;padding:9px 22px;font-size:12px;cursor:pointer;">Cancelar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
